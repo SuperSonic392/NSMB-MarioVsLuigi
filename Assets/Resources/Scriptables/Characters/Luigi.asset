@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Luigi
   m_EditorClassIdentifier: 
   soundFolder: luigi
-  prefab: PlayerLuigi
+  prefab: Players/PlayerLuigi
   uistring: <sprite=4>
   loadingSmallSprite: {fileID: -3599161207798135845, guid: a7245cae141f3ee449147539ebd2a2c9,
     type: 3}

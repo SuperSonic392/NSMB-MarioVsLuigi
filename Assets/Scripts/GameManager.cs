@@ -452,10 +452,10 @@ public class GameManager : MonoBehaviour, IOnEventCallback, IInRoomCallbacks, IC
 
     public void SpawnDummy()
     {
-        string dummyCharacter = "PlayerLuigi";
+        string dummyCharacter = "Players/PlayerLuigi";
         if (Utils.GetCharacterData().prefab == dummyCharacter)
         {
-            dummyCharacter = "PlayerMario";
+            dummyCharacter = "Players/PlayerMario";
         }
         SpawnPlayer(dummyCharacter, false, PhotonNetwork.LocalPlayer.GetUniqueNickname() + "'s Dummy", false, new Color(0.75f, 0.75f, 0.75f), 1, string.Empty);
     }
