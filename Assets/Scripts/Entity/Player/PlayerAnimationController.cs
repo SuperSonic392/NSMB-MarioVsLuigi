@@ -92,7 +92,7 @@ public class PlayerAnimationController : MonoBehaviourPun {
                 targetEuler = new Vector3(0, 180, 0);
                 instant = true;
             } else if (animator.GetBool("inShell") && (!controller.onSpinner || Mathf.Abs(body.velocity.x) > 0.3f)) {
-                targetEuler += Mathf.Abs(body.velocity.x) / controller.RunningMaxSpeed * Time.deltaTime * new Vector3(0, 1800 * (controller.facingRight ? -1 : 1));
+                targetEuler += Mathf.Abs(body.velocity.x) / controller.characterScript.stats.RunningMaxSpeed * Time.deltaTime * new Vector3(0, 1800 * (controller.facingRight ? -1 : 1));
                 instant = true;
             } else if (wasTurnaround || controller.skidding || controller.turnaround || animator.GetCurrentAnimatorStateInfo(0).IsName("turnaround")) {
                 if (controller.facingRight ^ (animator.GetCurrentAnimatorStateInfo(0).IsName("turnaround") || controller.skidding)) {
@@ -258,11 +258,11 @@ public class PlayerAnimationController : MonoBehaviourPun {
         }
 
         if (controller.giantEndTimer > 0) {
-            transform.localScale = Vector3.one + (Vector3.one * (Mathf.Min(1, controller.giantEndTimer / (controller.giantStartTime / 2f)) * 2.6f));
+            transform.localScale = Vector3.one + (Vector3.one * (Mathf.Min(1, controller.giantEndTimer / (controller.characterScript.stats.giantStartTime / 2f)) * 2.6f));
         } else {
             transform.localScale = controller.state switch {
                 Enums.PowerupState.MiniMushroom => Vector3.one / 2,
-                Enums.PowerupState.MegaMushroom => Vector3.one + (Vector3.one * (Mathf.Min(1, 1 - (controller.giantStartTimer / controller.giantStartTime)) * 2.6f)),
+                Enums.PowerupState.MegaMushroom => Vector3.one + (Vector3.one * (Mathf.Min(1, 1 - (controller.giantStartTimer / controller.characterScript.stats.giantStartTime)) * 2.6f)),
                 _ => Vector3.one,
             };
         }

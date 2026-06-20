@@ -213,7 +213,7 @@ public class KoopaWalk : HoldableEntity {
                         photonView.RPC(nameof(Pickup), RpcTarget.All, player.photonView.ViewID);
                         player.photonView.RPC(nameof(PlayerController.SetHolding), RpcTarget.All, photonView.ViewID);
                     } else {
-                        photonView.RPC(nameof(Kick), RpcTarget.All, player.body.position.x < body.position.x, Mathf.Abs(player.body.velocity.x) / player.RunningMaxSpeed, player.groundpound);
+                        photonView.RPC(nameof(Kick), RpcTarget.All, player.body.position.x < body.position.x, Mathf.Abs(player.body.velocity.x) / player.characterScript.stats.RunningMaxSpeed, player.groundpound);
                         player.photonView.RPC(nameof(PlayerController.SetHoldingOld), RpcTarget.All, photonView.ViewID);
                         previousHolder = player;
                     }
@@ -280,7 +280,7 @@ public class KoopaWalk : HoldableEntity {
             return;
 
         stationary = crouch;
-        currentSpeed = kickSpeed + 1.5f * (Mathf.Abs(holder.body.velocity.x) / holder.RunningMaxSpeed);
+        currentSpeed = kickSpeed + 1.5f * (Mathf.Abs(holder.body.velocity.x) / holder.characterScript.stats.RunningMaxSpeed);
         body.position = pos;
 
         Debug.DrawLine(body.position + hitbox.offset - hitbox.size / 2f, body.position + hitbox.offset + hitbox.size / 2f, Color.white, 10f);

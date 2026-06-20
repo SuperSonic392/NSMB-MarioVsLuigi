@@ -24,23 +24,22 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
     // == MODDED ==
 
-    public bool isMe; // rename of Character Mod's "local" variable. 
+    public CharacterBase characterScript;
+
+    public bool isMe; // rename of the original Character Mod's "local" variable. 
 
     public string Nickname;
     public bool displayHostBadge;
     public Color glowColor;
     public int spawnLayer;
 
-    public bool onTeam;
-    public string team;
+    public int team = -1;
 
     // == MONOBEHAVIOURS ==
 
     public int playerId = -1;
     public bool dead = false, spawned = false;
     public Enums.PowerupState state = Enums.PowerupState.Small, previousState;
-    public float slowriseGravity = 0.85f, normalGravity = 2.5f, flyingGravity = 0.8f, flyingTerminalVelocity = 1.25f, drillVelocity = 7f, groundpoundTime = 0.25f, groundpoundVelocity = 10, blinkingSpeed = 0.25f, terminalVelocity = -7f, jumpVelocity = 6.25f, megaJumpVelocity = 16f, launchVelocity = 12f, wallslideSpeed = -4.25f, giantStartTime = 1.5f, soundRange = 10f, slopeSlidingAngle = 12.5f, pickupTime = 0.5f;
-    public float propellerLaunchVelocity = 6, propellerFallSpeed = 2, propellerSpinFallSpeed = 1.5f, propellerSpinTime = 0.75f, propellerDrillBuffer, heightSmallModel = 0.42f, heightLargeModel = 0.82f;
 
     BoxCollider2D[] hitboxes;
     GameObject models;
@@ -51,7 +50,6 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
     public AudioSource sfx, sfxBrick;
     private Animator animator;
     public Rigidbody2D body;
-
     public PlayerAnimationController AnimationController { get; private set; }
     public PlayerInputController InputController { get; private set; }
 
@@ -59,47 +57,11 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
     public float jumpLandingTimer, landing, koyoteTime, groundpoundCounter, groundpoundStartTimer, pickupTimer, groundpoundDelay, hitInvincibilityCounter, powerupFlash, throwInvincibility, jumpBuffer, giantStartTimer, giantEndTimer, propellerTimer, propellerSpinTimer, fireballTimer;
     public float invincible, giantTimer, floorAngle, knockbackTimer, pipeTimer, slowdownTimer;
 
-    //MOVEMENT STAGES
-    private static readonly int WALK_STAGE = 1, RUN_STAGE = 3, STAR_STAGE = 4;
-    private static readonly float[] SPEED_STAGE_MAX = { 0.9375f, 2.8125f, 4.21875f, 5.625f, 8.4375f };
-    private static readonly float SPEED_SLIDE_MAX = 7.5f;
-    private static readonly float[] SPEED_STAGE_ACC = { 0.131835975f, 0.06591802875f, 0.05859375f, 0.0439453125f, 1.40625f };
-    private static readonly float[] WALK_TURNAROUND_ACC = { 0.0659179686f, 0.146484375f, 0.234375f };
-    private static readonly float BUTTON_RELEASE_DEC = 0.0659179686f;
-    private static readonly float SKIDDING_THRESHOLD = 4.6875f;
-    private static readonly float SKIDDING_DEC = 0.17578125f;
-    private static readonly float SKIDDING_STAR_DEC = 1.40625f;
-
-    private static readonly float WALLJUMP_HSPEED = 4.21874f;
-    private static readonly float WALLJUMP_VSPEED = 6.4453125f;
-
-    private static readonly float KNOCKBACK_DEC = 0.131835975f;
-
-    private static readonly float[] SPEED_STAGE_SPINNER_MAX = { 1.12060546875f, 2.8125f };
-    private static readonly float[] SPEED_STAGE_SPINNER_ACC = { 0.1318359375f, 0.06591796875f };
-
-    private static readonly float[] SPEED_STAGE_MEGA_ACC = { 0.46875f, 0.0805664061f, 0.0805664061f, 0.0805664061f, 0.0805664061f };
-    private static readonly float[] WALK_TURNAROUND_MEGA_ACC = { 0.0769042968f, 0.17578125f, 0.3515625f };
-
-    private static readonly float TURNAROUND_THRESHOLD = 2.8125f;
-    private static readonly float TURNAROUND_ACC = 0.46875f;
-    private float turnaroundFrames;
-    private int turnaroundBoostFrames;
-
-    private static readonly float[] BUTTON_RELEASE_ICE_DEC = { 0.00732421875f, 0.02471923828125f, 0.02471923828125f, 0.02471923828125f, 0.02471923828125f };
-    private static readonly float SKIDDING_ICE_DEC = 0.06591796875f;
-    private static readonly float WALK_TURNAROUND_ICE_ACC = 0.0439453125f;
-
-    private static readonly float SLIDING_45_ACC = 0.2197265625f;
-    private static readonly float SLIDING_22_ACC = 0.087890625f;
-
-    public float RunningMaxSpeed => SPEED_STAGE_MAX[RUN_STAGE];
-    public float WalkingMaxSpeed => SPEED_STAGE_MAX[WALK_STAGE];
-
+    private float turnaroundFrames, turnaroundBoostFrames;
     private int MovementStage {
         get {
             float xVel = Mathf.Abs(body.velocity.x);
-            float[] arr = flying ? SPEED_STAGE_SPINNER_MAX : SPEED_STAGE_MAX;
+            float[] arr = flying ? characterScript.stats.SPEED_STAGE_SPINNER_MAX : characterScript.stats.SPEED_STAGE_MAX;
             for (int i = 0; i < arr.Length; i++) {
                 if (xVel <= arr[i])
                     return i;
@@ -251,6 +213,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         //hitboxManager = GetComponent<WrappingHitbox>();
         AnimationController = GetComponent<PlayerAnimationController>();
         InputController = GetComponent<PlayerInputController>();
+        characterScript = GetComponent<CharacterBase>();
         fadeOut = GameObject.FindGameObjectWithTag("FadeUI").GetComponent<FadeOutManager>();
 
         body.position = transform.position = GameManager.Instance.GetSpawnpoint(playerId);
@@ -366,7 +329,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         if (usedPropellerThisJump)
             return;
 
-        body.velocity = new Vector2(body.velocity.x, propellerLaunchVelocity);
+        body.velocity = new Vector2(body.velocity.x, characterScript.stats.propellerLaunchVelocity);
         propellerTimer = 1f;
         PlaySound(Enums.Sounds.Powerup_PropellerMushroom_Start);
 
@@ -472,6 +435,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         HandleLayerState();
         previousFrameVelocity = body.velocity;
         previousFramePosition = body.position;
+        characterScript.OnFixedUpdate();
     }
     #endregion
 
@@ -638,7 +602,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
                     }
                 }
                 if (state == Enums.PowerupState.BlueShell && otherAbove && (!other.groundpound && !other.drill) && (crouching || groundpound)) {
-                    body.velocity = new(SPEED_STAGE_MAX[RUN_STAGE] * 0.9f * (otherObj.transform.position.x < body.position.x ? 1 : -1), body.velocity.y);
+                    body.velocity = new(characterScript.stats.SPEED_STAGE_MAX[characterScript.stats.RUN_STAGE] * 0.9f * (otherObj.transform.position.x < body.position.x ? 1 : -1), body.velocity.y);
                 }
                 if (other.inShell && !above)
                     return;
@@ -678,7 +642,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
                     body.velocity = new Vector2(previousFrameVelocity.x, body.velocity.y);
 
                     return;
-                } else if (!knockback && !other.knockback && !otherAbove && onGround && other.onGround && (Mathf.Abs(previousFrameVelocity.x) > WalkingMaxSpeed || Mathf.Abs(other.previousFrameVelocity.x) > WalkingMaxSpeed)) {
+                } else if (!knockback && !other.knockback && !otherAbove && onGround && other.onGround && (Mathf.Abs(previousFrameVelocity.x) > characterScript.stats.WalkingMaxSpeed || Mathf.Abs(other.previousFrameVelocity.x) > characterScript.stats.WalkingMaxSpeed)) {
                     //bump
 
                     otherView.RPC(nameof(Knockback), RpcTarget.All, otherObj.transform.position.x < body.position.x, 1, true, photonView.ViewID);
@@ -876,7 +840,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
         if (powerup.state == Enums.PowerupState.MegaMushroom && state != Enums.PowerupState.MegaMushroom) {
 
-            giantStartTimer = giantStartTime;
+            giantStartTimer = characterScript.stats.giantStartTime;
             knockback = false;
             groundpound = false;
             crouching = false;
@@ -1274,6 +1238,8 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
         if (isMe)
             ScoreboardUpdater.instance.OnDeathToggle();
+
+        characterScript.OnDie();
     }
 
     [PunRPC]
@@ -1358,6 +1324,8 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             ScoreboardUpdater.instance.OnRespawnToggle();
 
         UpdateGameState();
+
+        characterScript.OnSpawn();
     }
     #endregion
 
@@ -1422,10 +1390,10 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             PlaySound(Enums.Sounds.Powerup_PropellerMushroom_Kick);
             return;
         }
-        if (Mathf.Abs(body.velocity.x) < WalkingMaxSpeed)
+        if (Mathf.Abs(body.velocity.x) < characterScript.stats.WalkingMaxSpeed)
             return;
 
-        PlaySound(footstepSound, (byte) (step ? 1 : 2), Mathf.Abs(body.velocity.x) / (RunningMaxSpeed + 4));
+        PlaySound(footstepSound, (byte) (step ? 1 : 2), Mathf.Abs(body.velocity.x) / (characterScript.stats.RunningMaxSpeed + 4));
         step = !step;
     }
     #endregion
@@ -1580,7 +1548,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         propellerSpinTimer = 0;
         sliding = false;
         drill = false;
-        body.gravityScale = normalGravity;
+        body.gravityScale = characterScript.stats.normalGravity;
         wallSlideLeft = wallSlideRight = false;
 
         SpawnStars(starsToDrop, false);
@@ -1625,7 +1593,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             PlaySound(Enums.Sounds.Player_Voice_DoubleJump, 2);
             pickupTimer = 0;
         } else {
-            pickupTimer = pickupTime;
+            pickupTimer = characterScript.stats.pickupTime;
         }
         animator.ResetTrigger("throw");
         animator.SetBool("holding", true);
@@ -1655,11 +1623,11 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
                     groundpoundCounter = 0.5f;
                     return;
                 }
-                if (!inShell && Mathf.Abs(floorAngle) >= slopeSlidingAngle) {
+                if (!inShell && Mathf.Abs(floorAngle) >= characterScript.stats.slopeSlidingAngle) {
                     groundpound = false;
                     sliding = true;
                     alreadyGroundpounded = true;
-                    body.velocity = new Vector2(-Mathf.Sign(floorAngle) * SPEED_SLIDE_MAX, 0);
+                    body.velocity = new Vector2(-Mathf.Sign(floorAngle) * characterScript.stats.SPEED_SLIDE_MAX, 0);
                     startedSliding = true;
                 } else {
                     body.velocity = Vector2.zero;
@@ -1671,27 +1639,27 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             }
             if (up && groundpoundCounter <= 0.05f) {
                 groundpound = false;
-                body.velocity = Vector2.down * groundpoundVelocity;
+                body.velocity = Vector2.down * characterScript.stats.groundpoundVelocity;
             }
         }
-        if (!((facingRight && hitRight) || (!facingRight && hitLeft)) && crouching && Mathf.Abs(floorAngle) >= slopeSlidingAngle && !inShell && state != Enums.PowerupState.MegaMushroom) {
+        if (!((facingRight && hitRight) || (!facingRight && hitLeft)) && crouching && Mathf.Abs(floorAngle) >= characterScript.stats.slopeSlidingAngle && !inShell && state != Enums.PowerupState.MegaMushroom) {
             sliding = true;
             crouching = false;
             alreadyGroundpounded = true;
         }
-        if (sliding && onGround && Mathf.Abs(floorAngle) > slopeSlidingAngle) {
+        if (sliding && onGround && Mathf.Abs(floorAngle) > characterScript.stats.slopeSlidingAngle) {
             float angleDeg = floorAngle * Mathf.Deg2Rad;
 
             bool uphill = Mathf.Sign(floorAngle) == Mathf.Sign(body.velocity.x);
-            float speed = Time.fixedDeltaTime * 5f * (uphill ? Mathf.Clamp01(1f - (Mathf.Abs(body.velocity.x) / RunningMaxSpeed)) : 4f);
+            float speed = Time.fixedDeltaTime * 5f * (uphill ? Mathf.Clamp01(1f - (Mathf.Abs(body.velocity.x) / characterScript.stats.RunningMaxSpeed)) : 4f);
 
-            float newX = Mathf.Clamp(body.velocity.x - (Mathf.Sin(angleDeg) * speed), -(RunningMaxSpeed * 1.3f), RunningMaxSpeed * 1.3f);
+            float newX = Mathf.Clamp(body.velocity.x - (Mathf.Sin(angleDeg) * speed), -(characterScript.stats.RunningMaxSpeed * 1.3f), characterScript.stats.RunningMaxSpeed * 1.3f);
             float newY = Mathf.Sin(angleDeg) * newX + 0.4f;
             body.velocity = new Vector2(newX, newY);
 
         }
 
-        if (sliding && (up || ((left ^ right) && !down) || (Mathf.Abs(floorAngle) < slopeSlidingAngle && onGround && body.velocity.x == 0 && !down) || (facingRight && hitRight) || (!facingRight && hitLeft))) {
+        if (sliding && (up || ((left ^ right) && !down) || (Mathf.Abs(floorAngle) < characterScript.stats.slopeSlidingAngle && onGround && body.velocity.x == 0 && !down) || (facingRight && hitRight) || (!facingRight && hitLeft))) {
             sliding = false;
             if (body.velocity.x == 0 && onGround)
                 PlaySound(Enums.Sounds.Player_Sound_SlideEnd);
@@ -1903,7 +1871,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
                 hitRight = false;
                 hitLeft = false;
-                body.velocity = new Vector2(WALLJUMP_HSPEED * (wallSlideLeft ? 1 : -1), WALLJUMP_VSPEED);
+                body.velocity = new Vector2(characterScript.stats.WALLJUMP_HSPEED * (wallSlideLeft ? 1 : -1), characterScript.stats.WALLJUMP_VSPEED);
                 singlejump = false;
                 doublejump = false;
                 triplejump = false;
@@ -1991,7 +1959,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             return;
 
         // Semisolid collision bug fix. Floats are so stupid...
-        bool topSpeed = Mathf.Abs(body.velocity.x) >= RunningMaxSpeed - float.Epsilon;
+        bool topSpeed = Mathf.Abs(body.velocity.x) >= characterScript.stats.RunningMaxSpeed - float.Epsilon;
         if (bounce || (jump && (onGround || (koyoteTime < 0.07f && !propeller)) && !startedSliding)) {
 
             bool canSpecialJump = (jump || (bounce && InputController.jumpHeld)) && properJump && !flying && !propeller && topSpeed && landing < 0.45f && !holding && !triplejump && !crouching && !inShell && ((body.velocity.x < 0 && !facingRight) || (body.velocity.x > 0 && facingRight)) && !Physics2D.Raycast(body.position + new Vector2(0, 0.1f), Vector2.up, 1f, Layers.MaskOnlyGround);
@@ -2014,7 +1982,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             if (!bounce && onSpinner && !holding) {
                 photonView.RPC(nameof(PlaySound), RpcTarget.All, Enums.Sounds.Player_Voice_SpinnerLaunch);
                 photonView.RPC(nameof(PlaySound), RpcTarget.All, Enums.Sounds.World_Spinner_Launch);
-                body.velocity = new Vector2(body.velocity.x, launchVelocity);
+                body.velocity = new Vector2(body.velocity.x, characterScript.stats.launchVelocity);
                 flying = true;
                 onGround = false;
                 body.position += Vector2.up * 0.075f;
@@ -2026,8 +1994,8 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             }
 
             float vel = state switch {
-                Enums.PowerupState.MegaMushroom => megaJumpVelocity,
-                _ => jumpVelocity + Mathf.Abs(body.velocity.x) / RunningMaxSpeed * 1.05f,
+                Enums.PowerupState.MegaMushroom => characterScript.stats.megaJumpVelocity,
+                _ => characterScript.stats.jumpVelocity + Mathf.Abs(body.velocity.x) / characterScript.stats.RunningMaxSpeed * 1.05f,
             };
 
 
@@ -2084,9 +2052,9 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         float height;
 
         if (state <= Enums.PowerupState.Small || (invincible > 0 && !onGround && !crouching && !sliding && !flying && !propeller) || groundpound) {
-            height = heightSmallModel;
+            height = characterScript.stats.heightSmallModel;
         } else {
-            height = heightLargeModel;
+            height = characterScript.stats.heightLargeModel;
         }
 
         if (crouching)
@@ -2101,7 +2069,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             if (wallJumpTimer < (14 / 60f) && (hitLeft || hitRight)) {
                 wallJumpTimer = 0;
             } else {
-                body.velocity = new(WALLJUMP_HSPEED * (facingRight ? 1 : -1), body.velocity.y);
+                body.velocity = new(characterScript.stats.WALLJUMP_HSPEED * (facingRight ? 1 : -1), body.velocity.y);
                 return;
             }
         }
@@ -2113,7 +2081,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             skidding = false;
 
         if (inShell) {
-            body.velocity = new(SPEED_STAGE_MAX[RUN_STAGE] * 0.9f * (facingRight ? 1 : -1) * (1f - slowdownTimer), body.velocity.y);
+            body.velocity = new(characterScript.stats.SPEED_STAGE_MAX[characterScript.stats.RUN_STAGE] * 0.9f * (facingRight ? 1 : -1) * (1f - slowdownTimer), body.velocity.y);
             return;
         }
 
@@ -2121,19 +2089,19 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
         int maxStage;
         if (invincible > 0 && run && onGround)
-            maxStage = STAR_STAGE;
+            maxStage = characterScript.stats.STAR_STAGE;
         else if (run)
-            maxStage = RUN_STAGE;
+            maxStage = characterScript.stats.RUN_STAGE;
         else
-            maxStage = WALK_STAGE;
+            maxStage = characterScript.stats.WALK_STAGE;
 
         int stage = MovementStage;
-        if(invincible <= 0 && stage == STAR_STAGE)
+        if(invincible <= 0 && stage == characterScript.stats.STAR_STAGE)
         {
-            stage = RUN_STAGE;
+            stage = characterScript.stats.RUN_STAGE;
         }
 
-        float acc = state == Enums.PowerupState.MegaMushroom ? SPEED_STAGE_MEGA_ACC[stage] : SPEED_STAGE_ACC[stage];
+        float acc = state == Enums.PowerupState.MegaMushroom ? characterScript.stats.SPEED_STAGE_MEGA_ACC[stage] : characterScript.stats.SPEED_STAGE_ACC[stage];
         float sign = Mathf.Sign(body.velocity.x);
 
         if ((left ^ right) && (!crouching || (crouching && !onGround && state != Enums.PowerupState.BlueShell)) && !knockback && !sliding) {
@@ -2143,7 +2111,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             bool reverse = body.velocity.x != 0 && ((left ? 1 : -1) == sign);
 
             //check that we're not going above our limit
-            float max = SPEED_STAGE_MAX[maxStage];
+            float max = characterScript.stats.SPEED_STAGE_MAX[maxStage];
             if (speed > max) {
                 acc = -acc;
             }
@@ -2151,30 +2119,30 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             if (reverse) {
                 turnaround = false;
                 if (onGround) {
-                    if (speed >= SKIDDING_THRESHOLD && !holding && state != Enums.PowerupState.MegaMushroom) {
+                    if (speed >= characterScript.stats.SKIDDING_THRESHOLD && !holding && state != Enums.PowerupState.MegaMushroom) {
                         skidding = true;
                         facingRight = sign == 1;
                     }
 
                     if (skidding) {
                         if (onIce) {
-                            acc = SKIDDING_ICE_DEC;
+                            acc = characterScript.stats.SKIDDING_ICE_DEC;
                         //} else if (speed > SPEED_STAGE_MAX[RUN_STAGE]) {
                         //    acc = SKIDDING_STAR_DEC;
                         }  else {
-                            acc = SKIDDING_DEC;
+                            acc = characterScript.stats.SKIDDING_DEC;
                         }
                         turnaroundFrames = 0;
                     } else {
                         if (onIce) {
-                            acc = WALK_TURNAROUND_ICE_ACC;
+                            acc = characterScript.stats.WALK_TURNAROUND_ICE_ACC;
                         } else {
-                            turnaroundFrames = Mathf.Min(turnaroundFrames + 0.2f, WALK_TURNAROUND_ACC.Length - 1);
-                            acc = state == Enums.PowerupState.MegaMushroom ? WALK_TURNAROUND_MEGA_ACC[(int) turnaroundFrames] : WALK_TURNAROUND_ACC[(int) turnaroundFrames];
+                            turnaroundFrames = Mathf.Min(turnaroundFrames + 0.2f, characterScript.stats.WALK_TURNAROUND_ACC.Length - 1);
+                            acc = state == Enums.PowerupState.MegaMushroom ? characterScript.stats.WALK_TURNAROUND_MEGA_ACC[(int) turnaroundFrames] : characterScript.stats.WALK_TURNAROUND_ACC[(int) turnaroundFrames];
                         }
                     }
                 } else {
-                    acc = SPEED_STAGE_ACC[0];
+                    acc = characterScript.stats.SPEED_STAGE_ACC[0];
                 }
             } else {
 
@@ -2187,9 +2155,9 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
                     skidding = false;
                 }
 
-                if (turnaround && speed < TURNAROUND_THRESHOLD) {
+                if (turnaround && speed < characterScript.stats.TURNAROUND_THRESHOLD) {
                     if (--turnaroundBoostFrames <= 0) {
-                        acc = TURNAROUND_ACC;
+                        acc = characterScript.stats.TURNAROUND_ACC;
                         skidding = false;
                     } else {
                         acc = 0;
@@ -2227,19 +2195,19 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
             if (sliding) {
                 float angle = Mathf.Abs(floorAngle);
-                if (angle > slopeSlidingAngle) {
+                if (angle > characterScript.stats.slopeSlidingAngle) {
                     //uphill / downhill
-                    acc = (angle > 30 ? SLIDING_45_ACC : SLIDING_22_ACC) * ((Mathf.Sign(floorAngle) == sign) ? -1 : 1);
+                    acc = (angle > 30 ? characterScript.stats.SLIDING_45_ACC : characterScript.stats.SLIDING_22_ACC) * ((Mathf.Sign(floorAngle) == sign) ? -1 : 1);
                 } else {
                     //flat ground
-                    acc = -SPEED_STAGE_ACC[0];
+                    acc = -characterScript.stats.SPEED_STAGE_ACC[0];
                 }
             } else if (onIce)
-                acc = -BUTTON_RELEASE_ICE_DEC[stage];
+                acc = -characterScript.stats.BUTTON_RELEASE_ICE_DEC[stage];
             else if (knockback)
-                acc = -KNOCKBACK_DEC;
+                acc = -characterScript.stats.KNOCKBACK_DEC;
             else
-                acc = -BUTTON_RELEASE_DEC;
+                acc = -characterScript.stats.BUTTON_RELEASE_DEC;
 
             int direction = (int) Mathf.Sign(body.velocity.x);
             float newX = body.velocity.x + acc * direction;
@@ -2248,13 +2216,13 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
                 newX = 0;
 
             if (sliding) {
-                newX = Mathf.Clamp(newX, -SPEED_SLIDE_MAX, SPEED_SLIDE_MAX);
+                newX = Mathf.Clamp(newX, -characterScript.stats.SPEED_SLIDE_MAX, characterScript.stats.SPEED_SLIDE_MAX);
             }
 
             body.velocity = new(newX, body.velocity.y);
         }
 
-        inShell |= state == Enums.PowerupState.BlueShell && !sliding && onGround && functionallyRunning && !holding && Mathf.Abs(body.velocity.x) >= SPEED_STAGE_MAX[RUN_STAGE] * 0.9f;
+        inShell |= state == Enums.PowerupState.BlueShell && !sliding && onGround && functionallyRunning && !holding && Mathf.Abs(body.velocity.x) >= characterScript.stats.SPEED_STAGE_MAX[characterScript.stats.RUN_STAGE] * 0.9f;
         if (onGround || previousOnGround)
             body.velocity = new(body.velocity.x, 0);
     }
@@ -2356,7 +2324,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         Utils.TickTimer(ref wallSlideTimer, 0, delta);
         Utils.TickTimer(ref wallJumpTimer, 0, delta);
         Utils.TickTimer(ref jumpLandingTimer, 0, delta);
-        Utils.TickTimer(ref pickupTimer, 0, -delta, pickupTime);
+        Utils.TickTimer(ref pickupTimer, 0, -delta, characterScript.stats.pickupTime);
         Utils.TickTimer(ref fireballTimer, 0, delta);
         Utils.TickTimer(ref slowdownTimer, 0, delta * 0.5f);
 
@@ -2372,9 +2340,9 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             //hit a ceiling, cancel
             giantSavedVelocity = Vector2.zero;
             state = Enums.PowerupState.Mushroom;
-            giantEndTimer = giantStartTime - giantStartTimer;
+            giantEndTimer = characterScript.stats.giantStartTime - giantStartTimer;
             animator.enabled = true;
-            animator.Play("mega-cancel", 0, 1f - (giantEndTimer / giantStartTime));
+            animator.Play("mega-cancel", 0, 1f - (giantEndTimer / characterScript.stats.giantStartTime));
             giantStartTimer = 0;
             stationaryGiantEnd = true;
             storedPowerup = (Powerup) Resources.Load("Scriptables/Powerups/MegaMushroom");
@@ -2411,7 +2379,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
     [PunRPC]
     public void EndMega() {
-        giantEndTimer = giantStartTime / 2f;
+        giantEndTimer = characterScript.stats.giantStartTime / 2f;
         state = Enums.PowerupState.Mushroom;
         stationaryGiantEnd = false;
         hitInvincibilityCounter = 3f;
@@ -2622,21 +2590,21 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             propellerSpinTimer = 0;
             if (propeller) {
                 if (!crouch) {
-                    Utils.TickTimer(ref propellerDrillBuffer, 0, Time.deltaTime);
-                    if (propellerDrillBuffer <= 0)
+                    Utils.TickTimer(ref characterScript.stats.propellerDrillBuffer, 0, Time.deltaTime);
+                    if (characterScript.stats.propellerDrillBuffer <= 0)
                         drill = false;
                 } else {
-                    propellerDrillBuffer = 0.15f;
+                    characterScript.stats.propellerDrillBuffer = 0.15f;
                 }
             }
         }
 
         if (propellerTimer > 0)
-            body.velocity = new Vector2(body.velocity.x, propellerLaunchVelocity - (propellerTimer < .4f ? (1 - (propellerTimer / .4f)) * propellerLaunchVelocity : 0));
+            body.velocity = new Vector2(body.velocity.x, characterScript.stats.propellerLaunchVelocity - (propellerTimer < .4f ? (1 - (propellerTimer / .4f)) * characterScript.stats.propellerLaunchVelocity : 0));
 
         if (InputController.powerupButtonHeld && wallJumpTimer <= 0 && (propeller || !usedPropellerThisJump)) {
-            if (body.velocity.y < -0.1f && propeller && !drill && !wallSlideLeft && !wallSlideRight && propellerSpinTimer < propellerSpinTime / 4f) {
-                propellerSpinTimer = propellerSpinTime;
+            if (body.velocity.y < -0.1f && propeller && !drill && !wallSlideLeft && !wallSlideRight && propellerSpinTimer < characterScript.stats.propellerSpinTime / 4f) {
+                propellerSpinTimer = characterScript.stats.propellerSpinTime;
                 propeller = true;
                 photonView.RPC(nameof(PlaySound), RpcTarget.All, Enums.Sounds.Powerup_PropellerMushroom_Spin);
             }
@@ -2755,7 +2723,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
         //slow-rise check
         if (flying || propeller) {
-            body.gravityScale = flyingGravity;
+            body.gravityScale = characterScript.stats.flyingGravity;
         } else {
             float gravityModifier = state switch {
                 Enums.PowerupState.MiniMushroom => 0.4f,
@@ -2770,14 +2738,14 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
             if (body.velocity.y > 2.5) {
                 if (jump || InputController.jumpHeld || state == Enums.PowerupState.MegaMushroom) {
-                    body.gravityScale = slowriseGravity * slowriseModifier;
+                    body.gravityScale = characterScript.stats.slowriseGravity * slowriseModifier;
                 } else {
-                    body.gravityScale = normalGravity * 1.5f * gravityModifier;
+                    body.gravityScale = characterScript.stats.normalGravity * 1.5f * gravityModifier;
                 }
             } else if (onGround || (groundpound && groundpoundCounter > 0)) {
                 body.gravityScale = 0f;
             } else {
-                body.gravityScale = normalGravity * (gravityModifier / 1.2f);
+                body.gravityScale = characterScript.stats.normalGravity * (gravityModifier / 1.2f);
             }
         }
 
@@ -2789,23 +2757,23 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         };
         if (flying) {
             if (drill) {
-                body.velocity = new(body.velocity.x, -drillVelocity);
+                body.velocity = new(body.velocity.x, -characterScript.stats.drillVelocity);
             } else {
-                body.velocity = new(body.velocity.x, Mathf.Max(body.velocity.y, -flyingTerminalVelocity));
+                body.velocity = new(body.velocity.x, Mathf.Max(body.velocity.y, -characterScript.stats.flyingTerminalVelocity));
             }
         } else if (propeller) {
             if (drill) {
-                body.velocity = new(Mathf.Clamp(body.velocity.x, -WalkingMaxSpeed, WalkingMaxSpeed), -drillVelocity);
+                body.velocity = new(Mathf.Clamp(body.velocity.x, -characterScript.stats.WalkingMaxSpeed, characterScript.stats.WalkingMaxSpeed), -characterScript.stats.drillVelocity);
             } else {
-                float htv = WalkingMaxSpeed * 1.18f + (propellerTimer * 2f);
-                body.velocity = new(Mathf.Clamp(body.velocity.x, -htv, htv), Mathf.Max(body.velocity.y, propellerSpinTimer > 0 ? -propellerSpinFallSpeed : -propellerFallSpeed));
+                float htv = characterScript.stats.WalkingMaxSpeed * 1.18f + (propellerTimer * 2f);
+                body.velocity = new(Mathf.Clamp(body.velocity.x, -htv, htv), Mathf.Max(body.velocity.y, propellerSpinTimer > 0 ? -characterScript.stats.propellerSpinFallSpeed : -characterScript.stats.propellerFallSpeed));
             }
         } else if (wallSlideLeft || wallSlideRight) {
-            body.velocity = new(body.velocity.x, Mathf.Max(body.velocity.y, wallslideSpeed));
+            body.velocity = new(body.velocity.x, Mathf.Max(body.velocity.y, characterScript.stats.wallslideSpeed));
         } else if (groundpound) {
-            body.velocity = new(body.velocity.x, Mathf.Max(body.velocity.y, -groundpoundVelocity));
+            body.velocity = new(body.velocity.x, Mathf.Max(body.velocity.y, -characterScript.stats.groundpoundVelocity));
         } else {
-            body.velocity = new(body.velocity.x, Mathf.Max(body.velocity.y, terminalVelocity * terminalVelocityModifier));
+            body.velocity = new(body.velocity.x, Mathf.Max(body.velocity.y, characterScript.stats.terminalVelocity * terminalVelocityModifier));
         }
 
         if (crouching || sliding || skidding) {
@@ -2819,7 +2787,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
     public void SetHoldingOffset() {
         if (holding is FrozenCube) {
-            holding.holderOffset = new(0, MainHitbox.size.y * (1f - Utils.QuadraticEaseOut(1f - (pickupTimer / pickupTime))), -2);
+            holding.holderOffset = new(0, MainHitbox.size.y * (1f - Utils.QuadraticEaseOut(1f - (pickupTimer / characterScript.stats.pickupTime))), -2);
         } else {
             holding.holderOffset = new((facingRight ? 1 : -1) * 0.25f, state >= Enums.PowerupState.Mushroom ? 0.5f : 0.25f, !facingRight ? -0.09f : 0f);
         }
@@ -2899,7 +2867,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             hitBlock = true;
             sliding = false;
             body.velocity = Vector2.up * 1.5f;
-            groundpoundCounter = groundpoundTime * (state == Enums.PowerupState.MegaMushroom ? 1.5f : 1);
+            groundpoundCounter = characterScript.stats.groundpoundTime * (state == Enums.PowerupState.MegaMushroom ? 1.5f : 1);
             photonView.RPC(nameof(PlaySound), RpcTarget.All, Enums.Sounds.Player_Sound_GroundpoundStart);
             alreadyGroundpounded = true;
             //groundpoundDelay = 0.75f;
@@ -2911,7 +2879,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             body.velocity = Vector2.zero;
 
         if (groundpound && groundpoundCounter > 0 && groundpoundCounter - Time.fixedDeltaTime <= 0)
-            body.velocity = Vector2.down * groundpoundVelocity;
+            body.velocity = Vector2.down * characterScript.stats.groundpoundVelocity;
 
         if (!(photonView.IsMine && onGround && (groundpound || drill) && hitBlock))
             return;

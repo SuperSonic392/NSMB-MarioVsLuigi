@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: Base Stats
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
+  slowriseGravity: 0.85
+  normalGravity: 2.5
+  flyingGravity: 0.8
+  flyingTerminalVelocity: 1.25
+  drillVelocity: 7
+  groundpoundTime: 0.25
+  groundpoundVelocity: 10
+  blinkingSpeed: 0.25
+  terminalVelocity: -7
+  jumpVelocity: 6.25
+  megaJumpVelocity: 16
+  launchVelocity: 12
+  wallslideSpeed: -4.25
+  giantStartTime: 1.5
+  soundRange: 10
+  slopeSlidingAngle: 12.5
+  pickupTime: 0.5
+  propellerLaunchVelocity: 6
+  propellerFallSpeed: 2
+  propellerSpinFallSpeed: 1.5
+  propellerSpinTime: 0.75
+  propellerDrillBuffer: 0
+  heightSmallModel: 0.42
+  heightLargeModel: 0.82
+  WALK_STAGE: 1
+  RUN_STAGE: 3
+  STAR_STAGE: 4
+  SPEED_STAGE_MAX:
+  - 0.9375
+  - 2.8125
+  - 4.21875
+  - 5.625
+  - 8.4375
+  SPEED_SLIDE_MAX: 7.5
+  SPEED_STAGE_ACC:
+  - 0.13183598
+  - 0.06591803
+  - 0.05859375
+  - 0.043945312
+  - 1.40625
+  WALK_TURNAROUND_ACC:
+  - 0.06591797
+  - 0.14648438
+  - 0.234375
+  BUTTON_RELEASE_DEC: 0.06591797
+  SKIDDING_THRESHOLD: 4.6875
+  SKIDDING_DEC: 0.17578125
+  SKIDDING_STAR_DEC: 1.40625
+  WALLJUMP_HSPEED: 4.21874
+  WALLJUMP_VSPEED: 6.4453125
+  KNOCKBACK_DEC: 0.13183598
+  SPEED_STAGE_SPINNER_MAX:
+  - 1.1206055
+  - 2.8125
+  SPEED_STAGE_SPINNER_ACC:
+  - 0.13183594
+  - 0.06591797
+  SPEED_STAGE_MEGA_ACC:
+  - 0.46875
+  - 0.080566406
+  - 0.080566406
+  - 0.080566406
+  - 0.080566406
+  WALK_TURNAROUND_MEGA_ACC:
+  - 0.0769043
+  - 0.17578125
+  - 0.3515625
+  TURNAROUND_THRESHOLD: 2.8125
+  TURNAROUND_ACC: 0.46875
+  BUTTON_RELEASE_ICE_DEC:
+  - 0.0073242188
+  - 0.024719238
+  - 0.024719238
+  - 0.024719238
+  - 0.024719238
+  SKIDDING_ICE_DEC: 0.06591797
+  WALK_TURNAROUND_ICE_ACC: 0.043945312
+  SLIDING_45_ACC: 0.21972656
+  SLIDING_22_ACC: 0.087890625
