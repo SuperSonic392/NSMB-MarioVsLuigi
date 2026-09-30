@@ -76,9 +76,13 @@ MonoBehaviour:
       Value: 1
     StarFountain: 0
     CoinDeathPenalty: 30
+    CoinItemCustomSpawnWeights: []
   ObjectiveCoinPrototype:
     Id:
       Value: 1441489962698596482
+  ObjectiveRingPrototype:
+    Id:
+      Value: 1521985812852727550
   StarCoinPrototype:
     Id:
       Value: 1349860830661540207

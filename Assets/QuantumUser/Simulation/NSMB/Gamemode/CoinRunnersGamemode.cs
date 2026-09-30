@@ -4,7 +4,7 @@ using System;
 namespace Quantum {
     public unsafe class CoinRunnersGamemode : GamemodeAsset {
 
-        public AssetRef<EntityPrototype> ObjectiveCoinPrototype, StarCoinPrototype;
+        public AssetRef<EntityPrototype> ObjectiveCoinPrototype, ObjectiveRingPrototype, StarCoinPrototype;
 
         public override void EnableGamemode(Frame f) {
             f.SystemEnable<ObjectiveCoinSystem>();

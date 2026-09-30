@@ -53,7 +53,7 @@ namespace Quantum {
             VersusStageData stage = f.FindAsset<VersusStageData>(f.Map.UserAsset);
             var gamemode = f.FindAsset(f.Global->Rules.Gamemode) as CoinRunnersGamemode;
             for (int i = 0; i < amount; i++) {
-                EntityRef newCoin = f.Create(gamemode.ObjectiveCoinPrototype);
+                EntityRef newCoin = f.Create(stage.isFromSonicMod ? gamemode.ObjectiveRingPrototype : gamemode.ObjectiveCoinPrototype);
                 var transform = f.Unsafe.GetPointer<Transform2D>(newCoin);
                 var physicsObject = f.Unsafe.GetPointer<PhysicsObject>(newCoin);
 

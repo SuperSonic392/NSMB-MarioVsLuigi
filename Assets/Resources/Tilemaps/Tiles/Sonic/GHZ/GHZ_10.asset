@@ -30,9 +30,9 @@ MonoBehaviour:
         Y:
           RawValue: 32768
   IsSlipperyGround: 0
+  DamageOnTop: 0
   IsSlideableGround: 0
   IsPolygon: 1
-  DamageOnTop: 0
   FootstepSound: 31
   FootstepParticle: 0
 --- !u!114 &11400000

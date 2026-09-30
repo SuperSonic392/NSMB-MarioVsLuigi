@@ -46,6 +46,9 @@ MonoBehaviour:
   LooseCoinPrototype:
     Id:
       Value: 1464681621458001613
+  LooseRingPrototype:
+    Id:
+      Value: 1531169365305825046
   Order: 0
   DefaultRules:
     Stage:
@@ -71,6 +74,10 @@ MonoBehaviour:
       Value: 1
     StarFountain: 100
     CoinDeathPenalty: 0
+    CoinItemCustomSpawnWeights: []
   BigStarPrototype:
     Id:
       Value: 1295981493910502871
+  ChaosEmeraldPrototype:
+    Id:
+      Value: 1398442423971230097

@@ -563,6 +563,8 @@ MonoBehaviour:
   helmetModel: {fileID: 8073507591713077683}
   coinPrefab: {fileID: 4355208377719065490, guid: a5e50807db195de4ba93181847f681df,
     type: 3}
+  ringPrefab: {fileID: 4355208377719065490, guid: 188887921b200f944995ea7a5b11283d,
+    type: 3}
   helmetMeshRenderer: {fileID: 6099990347301812746}
   sfx: {fileID: 5830866123855114814}
   helmetPropellerParent: {fileID: 4759575354969238020}

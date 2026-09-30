@@ -26,7 +26,7 @@ namespace Quantum {
 
         private void HandleSpawningNewStar(Frame f, VersusStageData stage) {
             var gamemode = f.FindAsset(f.Global->Rules.Gamemode);
-            EntityRef newEntity = TrySpawnObjective(f, ((StarChasersGamemode) gamemode).BigStarPrototype, stage);
+            EntityRef newEntity = TrySpawnObjective(f, stage.isFromSonicMod ? ((StarChasersGamemode) gamemode).ChaosEmeraldPrototype : ((StarChasersGamemode) gamemode).BigStarPrototype, stage);
 
             if (newEntity != EntityRef.None) {
                 var newStar = f.Unsafe.GetPointer<BigStar>(newEntity);
@@ -243,7 +243,7 @@ namespace Quantum {
                     };
                 }
 
-                EntityRef newStarEntity = f.Create(gamemode.BigStarPrototype);
+                EntityRef newStarEntity = f.Create(stage.isFromSonicMod ? gamemode.ChaosEmeraldPrototype : gamemode.BigStarPrototype);
                 var newStar = f.Unsafe.GetPointer<BigStar>(newStarEntity);
                 var newStarTransform = f.Unsafe.GetPointer<Transform2D>(newStarEntity);
                 newStarTransform->Position = transform->Position;

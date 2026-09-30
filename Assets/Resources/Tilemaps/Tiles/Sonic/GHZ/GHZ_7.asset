@@ -55,8 +55,8 @@ MonoBehaviour:
     IsFullTile: 0
     Shapes: []
   IsSlipperyGround: 0
+  DamageOnTop: 0
   IsSlideableGround: 0
   IsPolygon: 0
-  DamageOnTop: 0
   FootstepSound: 31
   FootstepParticle: 0

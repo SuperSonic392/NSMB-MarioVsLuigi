@@ -80,8 +80,8 @@ namespace NSMB.Quantum {
                             worldPosUnity + new Vector3(-0.25f, -0.25f)
                         }, true);
                         } else {
-                            Gizmos.color = stageTile.DamageOnTop ? Color.darkRed : Color.green;
                             tile.GetWorldPolygons(null, stage, stageTile, VertexBuffer, ShapeVertexCountBuffer, worldPos);
+                            Gizmos.color = stageTile.DamageOnTop ? Color.darkRed : Color.green;
 
                             int shapeIndex = 0;
                             int vertexIndex = 0;

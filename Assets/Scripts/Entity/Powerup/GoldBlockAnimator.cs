@@ -5,6 +5,7 @@ using NSMB.Utilities.Extensions;
 using Quantum;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using static NSMB.Utilities.QuantumViewUtils;
@@ -14,7 +15,7 @@ namespace NSMB.Entities.CoinItems {
 
         //---Serialized Variables
         [SerializeField] private new Animation animation;
-        [SerializeField] private GameObject flyingModel, helmetModel, coinPrefab;
+        [SerializeField] private GameObject flyingModel, helmetModel, coinPrefab, ringPrefab;
         [SerializeField] private SkinnedMeshRenderer helmetMeshRenderer;
         [SerializeField] private AudioSource sfx;
         [SerializeField] private GameObject helmetPropellerParent, helmetPropellerBlades;
@@ -191,7 +192,9 @@ namespace NSMB.Entities.CoinItems {
                 sfx.pitch = Random.Range(1.35f, 1.45f);
                 sfx.Play();
             }
-            GameObject particle = Instantiate(coinPrefab, helmetModel.transform.position + (Vector3.up * 0.25f), Quaternion.identity);
+            Frame f = PredictedFrame;
+            var stage = f.FindAsset<VersusStageData>(f.Map.UserAsset);
+            GameObject particle = Instantiate(stage.isFromSonicMod ? ringPrefab : coinPrefab, helmetModel.transform.position + (Vector3.up * 0.25f), Quaternion.identity);
             Destroy(particle, 0.3f);
         }
 

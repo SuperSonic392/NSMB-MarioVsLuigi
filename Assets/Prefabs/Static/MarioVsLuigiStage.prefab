@@ -752,6 +752,7 @@ MonoBehaviour:
   - {fileID: 6307920351473437675, guid: 54ff1db4c7e9f02408395af6bf74b0c4, type: 3}
   - {fileID: 1973747262660636106, guid: d6c38f51091fae64fa27d92f9415b3ab, type: 3}
   - {fileID: 5780648777663731097, guid: 72667665d438ddc4daa05bc414f27a9c, type: 3}
+  - {fileID: 5780648777663731097, guid: 2c749ef62b14f0543aab9bc8c5820b62, type: 3}
 --- !u!114 &599652891852148525
 MonoBehaviour:
   m_ObjectHideFlags: 0
