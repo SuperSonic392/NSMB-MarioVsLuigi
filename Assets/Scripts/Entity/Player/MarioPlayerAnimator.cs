@@ -72,6 +72,8 @@ namespace NSMB.Entities.Player {
         private static readonly int ParamCarryStart = Animator.StringToHash("carry_start");
         private static readonly int ParamPipe = Animator.StringToHash("pipe");
         private static readonly int ParamBlueShell = Animator.StringToHash("blueshell");
+        private static readonly int ParamHasPropeller = Animator.StringToHash("haspropeller");
+        private static readonly int ParamHasHammerSuit = Animator.StringToHash("hashammersuit");
         private static readonly int ParamMini = Animator.StringToHash("mini");
         private static readonly int ParamMega = Animator.StringToHash("mega");
         private static readonly int ParamInShell = Animator.StringToHash("inShell");
@@ -543,6 +545,8 @@ namespace NSMB.Entities.Player {
             animator.SetBool(ParamCarryStart, heldObject != null && heldObject->HoldAboveHead && (f.Number - mario->HoldStartFrame) < 27);
             animator.SetBool(ParamPipe, f.Exists(mario->CurrentPipe));
             animator.SetBool(ParamBlueShell, DisplayPowerupState(mario, f) == PowerupState.BlueShell);
+            animator.SetBool(ParamHasPropeller, DisplayPowerupState(mario, f) == PowerupState.PropellerMushroom);
+            animator.SetBool(ParamHasHammerSuit, DisplayPowerupState(mario, f) == PowerupState.HammerSuit);
             animator.SetBool(ParamMini, mario->CurrentPowerupState == PowerupState.MiniMushroom);
             animator.SetBool(ParamMega, mario->CurrentPowerupState == PowerupState.MegaMushroom);
             animator.SetBool(ParamInShell, mario->IsInShell || (mario->CurrentPowerupState == PowerupState.BlueShell && (mario->IsCrouching || mario->IsGroundpounding || mario->IsSliding) && mario->GroundpoundStartFrames <= 9));
