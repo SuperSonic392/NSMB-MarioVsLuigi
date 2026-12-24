@@ -9,30 +9,30 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 37a7927e5ca7d52499f33a0851ee6770, type: 3}
   m_Name: Base Stats
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
-  slowriseGravity: 0.85
-  normalGravity: 2.5
+  slowriseGravity: 1.05
+  normalGravity: 3.25
   flyingGravity: 0.8
-  flyingTerminalVelocity: 1.25
-  drillVelocity: 7
-  groundpoundTime: 0.25
-  groundpoundVelocity: 10
+  flyingTerminalVelocity: 1.40625
+  drillVelocity: 7.5
+  groundpoundTime: 0.2666667
+  groundpoundVelocity: 11.25
   blinkingSpeed: 0.25
-  terminalVelocity: -7
-  jumpVelocity: 6.25
-  megaJumpVelocity: 16
+  terminalVelocity: -7.5
+  jumpVelocity: 6.738281
+  megaJumpVelocity: 12.65625
   launchVelocity: 12
-  wallslideSpeed: -4.25
+  wallslideSpeed: -4.6875
   giantStartTime: 1.5
   soundRange: 10
   slopeSlidingAngle: 12.5
-  pickupTime: 0.5
+  pickupTime: 0.45
   propellerLaunchVelocity: 6
   propellerFallSpeed: 2
   propellerSpinFallSpeed: 1.5
-  propellerSpinTime: 0.75
+  propellerSpinTime: 0.5
   propellerDrillBuffer: 0
   heightSmallModel: 0.42
   heightLargeModel: 0.82

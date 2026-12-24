@@ -7,6 +7,11 @@ public class NumberParticle : MonoBehaviour {
 
     public TMP_Text text;
 
+    public void LateUpdate()
+    {
+       transform.parent.localScale = Vector3.one * (HorizontalCamera.Instance.ourCamera.orthographicSize / 3.5f) * 3;
+    }
+
     public void ApplyColor(Color color) {
 
         text.ForceMeshUpdate();

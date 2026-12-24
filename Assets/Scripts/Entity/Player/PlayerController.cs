@@ -54,7 +54,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
     public PlayerInputController InputController { get; private set; }
 
     public bool onGround, previousOnGround, crushGround, doGroundSnap, jumping, properJump, hitRoof, skidding, turnaround, facingRight = true, singlejump, doublejump, triplejump, bounce, crouching, groundpound, groundpoundLastFrame, sliding, knockback, hitBlock, running, functionallyRunning, flying, drill, inShell, hitLeft, hitRight, stuckInBlock, alreadyStuckInBlock, propeller, usedPropellerThisJump, stationaryGiantEnd, fireballKnockback, startedSliding, canShootProjectile;
-    public float jumpLandingTimer, landing, koyoteTime, groundpoundCounter, groundpoundStartTimer, pickupTimer, groundpoundDelay, hitInvincibilityCounter, powerupFlash, throwInvincibility, jumpBuffer, giantStartTimer, giantEndTimer, propellerTimer, propellerSpinTimer, fireballTimer;
+    public float jumpLandingTimer, landing, koyoteTime, groundpoundCounter, groundpoundStartTimer, pickupTimer, groundpoundDelay, hitInvincibilityCounter, powerupFlash, throwInvincibility, jumpBuffer, giantStartTimer, giantEndTimer, propellerTimer, propellerSpinTimer, fireballTimer, turnlockTimer;
     public float invincible, giantTimer, floorAngle, knockbackTimer, pipeTimer, slowdownTimer;
 
     private float turnaroundFrames, turnaroundBoostFrames;
@@ -264,13 +264,13 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             case Enums.PowerupState.IceFlower:
             case Enums.PowerupState.FireFlower:
                 {
-                    if (wallSlideLeft || wallSlideRight || groundpound || triplejump || flying || drill || crouching || sliding)
+                    if (wallSlideLeft || wallSlideRight || groundpound || triplejump || flying || drill || crouching || sliding || throwInvincibility > 0)
                         return;
 
                     int count = 0;
                     foreach (FireballMover existingFire in FindObjectsOfType<FireballMover>())
                     {
-                        if (existingFire.photonView.IsMine && ++count >= 6)
+                        if (existingFire.owner == playerId && ++count >= 6)
                             return;
                     }
 
@@ -304,7 +304,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
                     }
                     else
                     {
-                        PhotonNetwork.Instantiate($"Prefabs/{projectile}", pos, Quaternion.identity, 0, new object[] { !facingRight ^ animator.GetCurrentAnimatorStateInfo(0).IsName("turnaround"), photonView.ViewID, body.velocity.x });
+                        PhotonNetwork.Instantiate($"Prefabs/{projectile}", pos, Quaternion.identity, 0, new object[] { !facingRight ^ animator.GetCurrentAnimatorStateInfo(0).IsName("turnaround"), playerId, body.velocity.x });
                     }
                     photonView.RPC(nameof(PlaySound), RpcTarget.All, sound);
 
@@ -1863,10 +1863,12 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         wallSlideRight &= wallSlideTimer > 0 && hitRight;
         wallSlideLeft &= wallSlideTimer > 0 && hitLeft;
 
-        if (wallSlideLeft || wallSlideRight) {
-            //walljump check
-            facingRight = wallSlideLeft;
-            if (jump && wallJumpTimer <= 0) {
+        bool canWalljump = (wallSlideLeft || wallSlideRight);
+
+        if (canWalljump)
+        {
+            if (jump && wallJumpTimer <= 0)
+            {
                 //perform walljump
 
                 hitRight = false;
@@ -1878,15 +1880,21 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
                 onGround = false;
                 bounce = false;
                 photonView.RPC(nameof(PlaySound), RpcTarget.All, Enums.Sounds.Player_Sound_WallJump);
-                photonView.RPC(nameof(PlaySound), RpcTarget.All, Enums.Sounds.Player_Voice_WallJump, (byte) Random.Range(1, 3));
+                photonView.RPC(nameof(PlaySound), RpcTarget.All, Enums.Sounds.Player_Voice_WallJump, (byte)Random.Range(1, 3));
 
                 Vector2 offset = new(MainHitbox.size.x / 2f * (wallSlideLeft ? -1 : 1), MainHitbox.size.y / 2f);
                 photonView.RPC(nameof(SpawnParticle), RpcTarget.All, "Prefabs/Particle/WalljumpParticle", body.position + offset, wallSlideLeft ? Vector3.zero : Vector3.up * 180);
 
+                facingRight = body.velocity.x > 0;
                 wallJumpTimer = 16 / 60f;
                 animator.SetTrigger("walljump");
                 wallSlideTimer = 0;
             }
+        }
+
+        if (wallSlideLeft || wallSlideRight) {
+            //walljump check
+            facingRight = wallSlideRight;
         } else {
             //walljump starting check
             bool canWallslide = !inShell && body.velocity.y < -0.1 && !groundpound && !onGround && !holding && state != Enums.PowerupState.MegaMushroom && !flying && !drill && !crouching && !sliding && !knockback;
@@ -2065,13 +2073,10 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
     void HandleWalkingRunning(bool left, bool right) {
 
-        if (wallJumpTimer > 0) {
-            if (wallJumpTimer < (14 / 60f) && (hitLeft || hitRight)) {
-                wallJumpTimer = 0;
-            } else {
-                body.velocity = new(characterScript.stats.WALLJUMP_HSPEED * (facingRight ? 1 : -1), body.velocity.y);
-                return;
-            }
+        if (wallJumpTimer > 0)
+        {
+            //body.velocity = new(characterScript.stats.WALLJUMP_HSPEED * (facingRight ? 1 : -1), body.velocity.y);
+            return;
         }
 
         if (groundpound || groundpoundCounter > 0 || knockback || pipeEntering || jumpLandingTimer > 0 || !(wallJumpTimer <= 0 || onGround || body.velocity.y < 0))
@@ -2085,7 +2090,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             return;
         }
 
-        bool run = functionallyRunning && (!flying || state == Enums.PowerupState.MegaMushroom);
+        bool run = functionallyRunning && (!flying || state == Enums.PowerupState.MegaMushroom) && characterScript.CanRun();
 
         int maxStage;
         if (invincible > 0 && run && onGround)
@@ -2327,6 +2332,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         Utils.TickTimer(ref pickupTimer, 0, -delta, characterScript.stats.pickupTime);
         Utils.TickTimer(ref fireballTimer, 0, delta);
         Utils.TickTimer(ref slowdownTimer, 0, delta * 0.5f);
+        Utils.TickTimer(ref turnlockTimer, 0, delta);
 
         if (onGround)
             Utils.TickTimer(ref landing, 0, -delta);
@@ -2356,10 +2362,14 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
     void HandleFacingDirection() {
         if (groundpound && !onGround)
             return;
+        if (!characterScript.CanTurn())
+            return;
 
         //Facing direction
-        bool right = InputController.joystick.x > analogDeadzone;
-        bool left = InputController.joystick.x < -analogDeadzone;
+        bool paused = GameManager.Instance.paused && isMe;
+        bool turnlock = paused || turnlockTimer > 0 || (triplejump && body.velocity.y > 0) || wallJumpTimer > 0;
+        bool right = InputController.joystick.x > analogDeadzone && !turnlock;
+        bool left = InputController.joystick.x < -analogDeadzone && !turnlock;
 
         if (wallJumpTimer > 0) {
             facingRight = body.velocity.x > 0;
@@ -2710,7 +2720,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             HandleWalkingRunning(left, right);
 
             //Jumping
-            HandleJumping(jump);
+            HandleJumping(jump && characterScript.CanJump());
         }
 
 
@@ -2806,12 +2816,15 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         holdingOld = holding;
         throwInvincibility = 0.15f;
 
+        facingRight = !throwLeft;
+
         if (photonView.IsMine)
             holding.photonView.RPC(nameof(HoldableEntity.Throw), RpcTarget.All, throwLeft, crouch, body.position);
 
         if (!crouch && !knockback) {
             PlaySound(Enums.Sounds.Player_Voice_WallJump, 2);
             throwInvincibility = 0.5f;
+            turnlockTimer = 0.25f;
             animator.SetTrigger("throw");
         }
 

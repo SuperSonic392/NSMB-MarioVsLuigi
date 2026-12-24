@@ -180,8 +180,10 @@ public class PlayerAnimationController : MonoBehaviourPun {
 
     public void UpdateAnimatorStates() {
 
-        bool right = controller.InputController.joystick.x > 0.35f;
-        bool left = controller.InputController.joystick.x < -0.35f;
+        bool paused = GameManager.Instance.paused && controller.isMe;
+
+        bool right = controller.InputController.joystick.x > 0.35f && !paused;
+        bool left = controller.InputController.joystick.x < -0.35f && !paused;
 
         animator.SetBool("onLeft", controller.wallSlideLeft);
         animator.SetBool("onRight", controller.wallSlideRight);

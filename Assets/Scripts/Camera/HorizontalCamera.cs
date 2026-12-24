@@ -3,10 +3,24 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class HorizontalCamera : MonoBehaviour {
+public class HorizontalCamera : MonoBehaviour 
+{
+    private static HorizontalCamera _instance;
+    public static HorizontalCamera Instance {
+        get {
+            if (_instance)
+                return _instance;
+
+            if (SceneManager.GetActiveScene().buildIndex >= 2)
+                _instance = FindObjectOfType<HorizontalCamera>();
+
+            return _instance;
+        }
+        private set => _instance = value;
+    }
     public static float OFFSET_TARGET = 0f;
     public static float OFFSET_VELOCITY, OFFSET = 0f;
-    private Camera ourCamera;
+    public Camera ourCamera;
     
     public bool renderToTextureIfAvailable = true;
     private static readonly float orthoSize = 3.5f;
