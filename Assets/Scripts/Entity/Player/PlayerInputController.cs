@@ -10,7 +10,7 @@ public class PlayerInputController : MonoBehaviour
     public PlayerInput input;
 
     public Vector2 joystick;
-    public bool jumpHeld, powerupButtonHeld;
+    public bool jumpHeld, powerupButtonHeld, abilityHeld;
 
     private void Awake()
     {
@@ -102,5 +102,20 @@ public class PlayerInputController : MonoBehaviour
         controller.storedPowerup = null;
 
         controller.UpdateGameState();
+    }
+
+    public void OnAbility(InputValue value)
+    {
+        OnAbility(value.isPressed);
+    }
+
+    public void OnAbility(bool context)
+    {
+        if (!controller.photonView.IsMine)
+            return;
+
+        abilityHeld = context;
+        if (abilityHeld)
+            controller.characterScript.OnAbilityUsed();
     }
 }

@@ -4,14 +4,39 @@ using UnityEngine;
 
 public class CharacterBase : MonoBehaviour
 {
-    private PlayerController player;
-    private PlayerInputController input;
+    private PlayerController _player;
+
+    public PlayerController Player
+    {
+        get
+        {
+            if (_player)
+                return _player;
+            else
+                return null;
+        }
+        private set => _player = value;
+    }
+
+    private PlayerInputController _input;
+
+    public PlayerInputController Input
+    {
+        get
+        {
+            if (_input)
+                return _input;
+            else
+                return null;
+        }
+        private set => _input = value;
+    }
     public PlayerStats stats;
 
     private void Awake()
     {
-        player = GetComponent<PlayerController>();
-        input = GetComponent<PlayerInputController>();
+        _player = GetComponent<PlayerController>();
+        _input = GetComponent<PlayerInputController>();
     }
 
     /// <summary>
