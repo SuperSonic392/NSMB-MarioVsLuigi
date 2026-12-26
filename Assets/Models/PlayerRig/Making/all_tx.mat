@@ -21,11 +21,12 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: all_tx
-  m_Shader: {fileID: -6465566751694194690, guid: 6a538e4076c146b4797884da2dd576c6,
+  m_Shader: {fileID: -6465566751694194690, guid: 76e468769f500f748bfe31d9d158bbcd,
     type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _ENVMODE_NONE
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -71,6 +72,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Env:
+        m_Texture: {fileID: 2800000, guid: e637eac2dafe51d41bd50d72260d60bb, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _MainTex:
         m_Texture: {fileID: 2800000, guid: 4a8b1c225d665cf43bd6298a90c3e887, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -103,6 +108,14 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _StarmanTextures:
+        m_Texture: {fileID: 18700000, guid: f8e99b8cba71b0d428f6a2627c456fe1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Texture2DAsset_da3f5294a234437facff4e2f43ad730f_Out_0_Texture2D:
+        m_Texture: {fileID: 2800000, guid: bf908df15cf09ba479146518dde4f6db, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Textures:
         m_Texture: {fileID: 18700000, guid: b0f26c22812524b419834be4f80c34e6, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -121,8 +134,10 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - EyeState: 0
     - IsEyeTexture: 0
     - PowerupState: 2
+    - RainbowEnabled: 0
     - _AlphaClip: 0
     - _AlphaToMask: 0
     - _Blend: 0
@@ -138,11 +153,13 @@ Material:
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
     - _DstBlendAlpha: 0
+    - _ENVMODE: 0
     - _EnvironmentReflections: 1
     - _Ghost: 0
     - _GlossMapScale: 1
     - _Glossiness: 0.5
     - _GlossyReflections: 1
+    - _IsEyeTexture: 0
     - _Metal: 0
     - _Metallic: 0
     - _Mode: 0

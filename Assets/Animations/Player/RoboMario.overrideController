@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RoboMario
+  m_Controller: {fileID: 9100000, guid: fa2b2fc953f5f444291d26193e0ac7fb, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 6318309594519002548, guid: 4278a4fdde673794db4be862ab52adde,
+      type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: f55088d583df2864c9d35ffa4f1b37dc, type: 2}
+  - m_OriginalClip: {fileID: -483726293617546318, guid: 4278a4fdde673794db4be862ab52adde,
+      type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 9e9660e572bd9db4cb834685cb45616e, type: 2}
+  - m_OriginalClip: {fileID: 8229965988682334313, guid: 4278a4fdde673794db4be862ab52adde,
+      type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: cdba8cbb948bd03479506a605a0b0b91, type: 2}
+  - m_OriginalClip: {fileID: 2579836911327356150, guid: 4278a4fdde673794db4be862ab52adde,
+      type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: ffae3c0c4d778d041aca18d82fe6e326, type: 2}
+  - m_OriginalClip: {fileID: 1708979000861537007, guid: 4278a4fdde673794db4be862ab52adde,
+      type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: d13b899ffb85b3d4b9536d9ca3a28143, type: 2}
+  - m_OriginalClip: {fileID: 2521946176606847193, guid: 4278a4fdde673794db4be862ab52adde,
+      type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 155f2d67b6267d4418ae84970b135cdb, type: 2}
+  - m_OriginalClip: {fileID: -10039282053607306, guid: 4278a4fdde673794db4be862ab52adde,
+      type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 2790795da8695cc4580b6ee634465120, type: 2}

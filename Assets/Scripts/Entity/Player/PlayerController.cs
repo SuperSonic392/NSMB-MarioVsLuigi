@@ -698,7 +698,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         switch (obj.tag) {
         case "Fireball": {
             FireballMover fireball = obj.GetComponentInParent<FireballMover>();
-            if (fireball.owner == photonView.ViewID || hitInvincibilityCounter > 0)
+            if (fireball.owner == playerId || hitInvincibilityCounter > 0)
                 return;
 
             fireball.photonView.RPC(nameof(KillableEntity.Kill), RpcTarget.All);
@@ -714,12 +714,13 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
                 return;
             }
 
-            if (state == Enums.PowerupState.MiniMushroom) {
-                photonView.RPC(nameof(Powerdown), RpcTarget.All, false);
-                return;
-            }
-
-            if (!fireball.isIceball) {
+            if (!fireball.isIceball)
+            {
+                if (state == Enums.PowerupState.MiniMushroom)
+                {
+                    photonView.RPC(nameof(Powerdown), RpcTarget.All, false);
+                    return;
+                }
                 photonView.RPC(nameof(Knockback), RpcTarget.All, fireball.left, 1, true, fireball.photonView.ViewID);
             } else {
                 if (!Frozen && !frozenObject && !pipeEntering) {
@@ -1565,6 +1566,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         hitInvincibilityCounter = state != Enums.PowerupState.MegaMushroom ? 2f : 0f;
         bounce = false;
         knockback = false;
+        fireballKnockback = false;
         body.velocity = new(0, body.velocity.y);
         facingRight = initialKnockbackFacingRight;
     }

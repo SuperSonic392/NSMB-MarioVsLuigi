@@ -59,7 +59,7 @@ public class BackgroundLoop : MonoBehaviour {
                 parallaxSpeed = 1;
 
             truePositions[i] += difference * parallaxSpeed * Vector3.right;
-            obj.transform.position = positionsAfterPixelSnap[i] = PixelClamp(truePositions[i], obj.transform.lossyScale, ppus[i]);
+            obj.transform.position = positionsAfterPixelSnap[i] = truePositions[i];
 
             RepositionChildObjects(obj);
         }

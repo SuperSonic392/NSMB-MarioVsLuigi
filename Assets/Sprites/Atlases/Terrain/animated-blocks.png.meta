@@ -99,7 +99,7 @@ TextureImporter:
       213: 105889491633116753
     second: animation_31
   externalObjects: {}
-  serializedVersion: 11
+  serializedVersion: 12
   mipmaps:
     mipMapMode: 0
     enableMipMap: 0
@@ -116,11 +116,12 @@ TextureImporter:
     externalNormalMap: 0
     heightScale: 0.25
     normalMapFilter: 0
+    flipGreenChannel: 0
   isReadable: 0
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMasterTextureLimit: 0
+  ignoreMipmapLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -159,6 +160,8 @@ TextureImporter:
   textureFormatSet: 0
   ignorePngGamma: 0
   applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 1
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
@@ -170,6 +173,7 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -182,6 +186,7 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -194,6 +199,7 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -206,6 +212,7 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -218,6 +225,7 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -230,6 +238,20 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Windows Store Apps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
@@ -240,7 +262,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 128
+        y: 144
         width: 16
         height: 16
       alignment: 0
@@ -261,7 +283,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 16
-        y: 128
+        y: 144
         width: 16
         height: 16
       alignment: 0
@@ -282,7 +304,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 32
-        y: 128
+        y: 144
         width: 16
         height: 16
       alignment: 0
@@ -303,7 +325,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 48
-        y: 128
+        y: 144
         width: 16
         height: 16
       alignment: 0
@@ -324,7 +346,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 112
+        y: 128
         width: 16
         height: 16
       alignment: 0
@@ -345,7 +367,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 16
-        y: 112
+        y: 128
         width: 16
         height: 16
       alignment: 0
@@ -366,7 +388,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 32
-        y: 112
+        y: 128
         width: 16
         height: 16
       alignment: 0
@@ -387,7 +409,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 48
-        y: 112
+        y: 128
         width: 16
         height: 16
       alignment: 0
@@ -408,7 +430,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 96
+        y: 112
         width: 14
         height: 16
       alignment: 0
@@ -429,7 +451,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 18
-        y: 96
+        y: 112
         width: 11
         height: 16
       alignment: 0
@@ -450,7 +472,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 38
-        y: 96
+        y: 112
         width: 4
         height: 16
       alignment: 0
@@ -471,7 +493,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 50
-        y: 96
+        y: 112
         width: 12
         height: 16
       alignment: 0
@@ -492,7 +514,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 80
+        y: 96
         width: 14
         height: 16
       alignment: 0
@@ -513,7 +535,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 18
-        y: 80
+        y: 96
         width: 11
         height: 16
       alignment: 0
@@ -534,7 +556,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 38
-        y: 80
+        y: 96
         width: 4
         height: 16
       alignment: 9
@@ -555,7 +577,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 50
-        y: 80
+        y: 96
         width: 12
         height: 16
       alignment: 9
@@ -576,7 +598,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 64
+        y: 80
         width: 16
         height: 16
       alignment: 0
@@ -597,7 +619,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 16
-        y: 64
+        y: 80
         width: 16
         height: 16
       alignment: 0
@@ -618,7 +640,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 32
-        y: 64
+        y: 80
         width: 16
         height: 16
       alignment: 0
@@ -639,7 +661,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 48
-        y: 64
+        y: 80
         width: 16
         height: 16
       alignment: 0
@@ -660,7 +682,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 48
+        y: 64
         width: 16
         height: 16
       alignment: 0
@@ -681,7 +703,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 16
-        y: 48
+        y: 64
         width: 16
         height: 16
       alignment: 0
@@ -702,7 +724,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 32
-        y: 48
+        y: 64
         width: 16
         height: 16
       alignment: 0
@@ -723,7 +745,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 48
-        y: 48
+        y: 64
         width: 16
         height: 16
       alignment: 0
@@ -744,7 +766,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 32
+        y: 48
         width: 16
         height: 16
       alignment: 0
@@ -765,7 +787,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 16
-        y: 32
+        y: 48
         width: 16
         height: 16
       alignment: 0
@@ -786,7 +808,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 32
-        y: 32
+        y: 48
         width: 16
         height: 16
       alignment: 0
@@ -807,7 +829,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 48
-        y: 32
+        y: 48
         width: 16
         height: 16
       alignment: 0
@@ -828,7 +850,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 16
+        y: 32
         width: 16
         height: 16
       alignment: 0
@@ -849,7 +871,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 16
-        y: 16
+        y: 32
         width: 16
         height: 16
       alignment: 0
@@ -870,7 +892,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 32
-        y: 16
+        y: 32
         width: 16
         height: 16
       alignment: 0
@@ -891,7 +913,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 48
-        y: 16
+        y: 32
         width: 16
         height: 16
       alignment: 0
@@ -912,7 +934,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
+        y: 16
         width: 16
         height: 16
       alignment: 0
@@ -933,7 +955,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 16
-        y: 0
+        y: 16
         width: 16
         height: 16
       alignment: 0
@@ -954,7 +976,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 32
-        y: 0
+        y: 16
         width: 16
         height: 16
       alignment: 0
@@ -975,7 +997,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 48
-        y: 0
+        y: 16
         width: 16
         height: 16
       alignment: 0
@@ -991,6 +1013,90 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: animated-blocks_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d353ca8feaca8f499d4acdbf2b5a7d8
+      internalID: 343471896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: animated-blocks_5
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 586e342585f8ae243b990bb654b3ed89
+      internalID: -249040453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: animated-blocks_6
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd8af09ea3508fb4b99b292f578f7559
+      internalID: 41001721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: animated-blocks_7
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49eae6c98db338345b3f76e27fecc4b6
+      internalID: 1990570290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -1002,45 +1108,48 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      animation_18: 3988752837330785565
-      animated-blocks_3: -644409675
-      animation_24: 4602633912051959003
-      animation_27: -3318003699947615551
-      animation_12: 595918852289861335
-      animation_17: -8954504132767192025
-      animation_28: 5242519309527336308
-      animation_0: -8917260427315313510
-      animation_3: 2250798203632615395
-      animation_6: -6030831360514867012
-      animation_9: -3961342211389282260
-      animation_8: 2620925746830137660
-      animation_11: -6910632858783443427
-      animation_5: 3442106473843032738
-      animation_7: 3684821612489964542
-      animation_21: 6700115880502462848
-      animation_23: 5563996254464901877
-      animation_19: -4876230672202525009
-      animation_22: 4366118933763392549
-      animation_10: -2074995507315294404
-      animation_31: 105889491633116753
+      animated-blocks_0: 1300903088
       animated-blocks_1: 550154214
-      animation_15: -8417162070665421395
-      animation_1: -8151411539534625427
-      animation_26: 4103098580831267492
       animated-blocks_2: -1993281826
-      animation_30: 2286950547735446004
-      animation_2: 215657226047675787
-      animation_29: -5785169764808499753
-      animation_20: 6088895996261290297
+      animated-blocks_3: -644409675
+      animated-blocks_4: 343471896
+      animated-blocks_5: -249040453
+      animated-blocks_6: 41001721
+      animated-blocks_7: 1990570290
+      animation_0: -8917260427315313510
+      animation_1: -8151411539534625427
+      animation_10: -2074995507315294404
+      animation_11: -6910632858783443427
+      animation_12: 595918852289861335
       animation_13: 845948447533366988
       animation_14: -5313328981683241401
-      animation_4: 1709446548163320796
-      animation_25: -8450008797135637194
+      animation_15: -8417162070665421395
       animation_16: 6764869996083366342
-      animated-blocks_0: 1300903088
-  spritePackingTag: 
+      animation_17: -8954504132767192025
+      animation_18: 3988752837330785565
+      animation_19: -4876230672202525009
+      animation_2: 215657226047675787
+      animation_20: 6088895996261290297
+      animation_21: 6700115880502462848
+      animation_22: 4366118933763392549
+      animation_23: 5563996254464901877
+      animation_24: 4602633912051959003
+      animation_25: -8450008797135637194
+      animation_26: 4103098580831267492
+      animation_27: -3318003699947615551
+      animation_28: 5242519309527336308
+      animation_29: -5785169764808499753
+      animation_3: 2250798203632615395
+      animation_30: 2286950547735446004
+      animation_31: 105889491633116753
+      animation_4: 1709446548163320796
+      animation_5: 3442106473843032738
+      animation_6: -6030831360514867012
+      animation_7: 3684821612489964542
+      animation_8: 2620925746830137660
+      animation_9: -3961342211389282260
+  mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  pSDShowRemoveMatteOption: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 
