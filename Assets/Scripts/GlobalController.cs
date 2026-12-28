@@ -12,6 +12,8 @@ using NSMB.Utils;
 
 public class GlobalController : Singleton<GlobalController>, IInRoomCallbacks, ILobbyCallbacks {
 
+    public static List<InputDevice> playerInputDevices;
+
     public PlayerColorSet[] skins;
     public Gradient rainbowGradient;
 

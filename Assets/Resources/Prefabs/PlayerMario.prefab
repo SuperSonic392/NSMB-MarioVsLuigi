@@ -355,6 +355,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -4656471593961653199, guid: c70f380d95eeb254e91bdc1ddc4a5fc1,
+        type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: fc37f76b356a2ec4e8cbd43659059a72, type: 2}
     - target: {fileID: 919132149155446097, guid: c70f380d95eeb254e91bdc1ddc4a5fc1,
         type: 3}
       propertyPath: m_Name
@@ -566,6 +571,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -4656471593961653199, guid: c70f380d95eeb254e91bdc1ddc4a5fc1,
+        type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: fc37f76b356a2ec4e8cbd43659059a72, type: 2}
     - target: {fileID: 919132149155446097, guid: c70f380d95eeb254e91bdc1ddc4a5fc1,
         type: 3}
       propertyPath: m_Name
@@ -843,6 +853,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1568054380018725096, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1976348097796555909, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
         type: 3}
       propertyPath: m_Name
@@ -853,6 +868,21 @@ PrefabInstance:
       propertyPath: sceneViewId
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5392532190851309925, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
+        type: 3}
+      propertyPath: endPoint
+      value: 
+      objectReference: {fileID: 7779076725197476928}
+    - target: {fileID: 6315487180579485365, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
+        type: 3}
+      propertyPath: ringBig
+      value: 
+      objectReference: {fileID: 7779076725197476928}
+    - target: {fileID: 6315487180579485365, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
+        type: 3}
+      propertyPath: ringSmall
+      value: 
+      objectReference: {fileID: 1288073586038430609}
     - target: {fileID: 6627400556121066972, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
         type: 3}
       propertyPath: blueShell
@@ -873,6 +903,11 @@ PrefabInstance:
       propertyPath: smallModel
       value: 
       objectReference: {fileID: 4234684832940125893}
+    - target: {fileID: 6627400556121066972, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
+        type: 3}
+      propertyPath: respawnBubble
+      value: 
+      objectReference: {fileID: 7279963794803454125}
     - target: {fileID: 6627400556121066972, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
         type: 3}
       propertyPath: propellerHelmet
@@ -900,6 +935,12 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 297896965600130637}
   m_SourcePrefab: {fileID: 100100000, guid: 4302fc559bfecdb4a9b95f80fe7ad043, type: 3}
+--- !u!1 &7279963794803454125 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1568054380018725096, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
+    type: 3}
+  m_PrefabInstance: {fileID: 8126034858871095365}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7799589548040400784 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2087643793879216085, guid: 4302fc559bfecdb4a9b95f80fe7ad043,

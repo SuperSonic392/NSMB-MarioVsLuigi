@@ -20,6 +20,8 @@ public class CameraController : MonoBehaviour {
     public Camera targetCamera;
     private float startingZ, lastFloor;
 
+    private Vector3 targetPlayerPosition;
+
     public void Awake() {
         //only control the camera if we're the local player.
         targetCamera = Camera.main;
@@ -29,6 +31,7 @@ public class CameraController : MonoBehaviour {
     }
 
     public void LateUpdate() {
+        targetPlayerPosition = Vector3.Lerp(controller.transform.position, Utils.UnwrapWorldLocation(controller.tether.tetheredTo.transform.position, controller.transform.position), 0.5f);
         currentPosition = CalculateNewPosition();
         if (controller.photonView.ViewID == playerControllingCamera[cameraID]) {
 
@@ -46,7 +49,7 @@ public class CameraController : MonoBehaviour {
     }
 
     public void Recenter() {
-        currentPosition = (Vector2) transform.position + airOffset;
+        currentPosition = (Vector2)targetPlayerPosition + airOffset;
         smoothDampVel = Vector3.zero;
         LateUpdate();
     }
@@ -56,7 +59,7 @@ public class CameraController : MonoBehaviour {
         float minX = GameManager.Instance.cameraMinX, maxX = GameManager.Instance.cameraMaxX;
 
         if (!controller.dead)
-            playerPos = AntiJitter(transform.position);
+            playerPos = AntiJitter(targetPlayerPosition);
 
         float vOrtho = targetCamera.orthographicSize;
         float xOrtho = vOrtho * targetCamera.aspect;

@@ -11,18 +11,18 @@ public class UIUpdater : MonoBehaviour {
 
     public static UIUpdater Instance;
     public GameObject playerTrackTemplate, starTrackTemplate;
-    public PlayerController player;
+    public PlayerController player, player2;
     public Sprite storedItemNull;
-    public TMP_Text uiStars, uiCoins, uiDebug, uiLives, uiCountdown;
-    public Image itemReserve, itemColor;
+    public TMP_Text uiStars, uiCoins, uiCoins2, uiDebug, uiLives, uiLives2, uiCountdown;
+    public Image itemReserve, itemColor, itemReserve2, itemColor2;
     public float pingSample = 0;
 
     private Material timerMaterial;
-    private GameObject starsParent, coinsParent, livesParent, timerParent;
+    private GameObject starsParent, coinsParent, livesParent, coins2Parent, lives2Parent, timerParent;
     private readonly List<Image> backgrounds = new();
     private bool uiHidden;
 
-    private int coins = -1, stars = -1, lives = -1, timer = -1;
+    private int coins = -1, coins2 = -1, stars = -1, lives = -1, lives2 = -1, timer = -1;
 
     public void Start() {
         Instance = this;
@@ -31,16 +31,9 @@ public class UIUpdater : MonoBehaviour {
         starsParent = uiStars.transform.parent.gameObject;
         coinsParent = uiCoins.transform.parent.gameObject;
         livesParent = uiLives.transform.parent.gameObject;
+        coins2Parent = uiCoins2.transform.parent.gameObject;
+        lives2Parent = uiLives2.transform.parent.gameObject;
         timerParent = uiCountdown.transform.parent.gameObject;
-
-        backgrounds.Add(starsParent.GetComponentInChildren<Image>());
-        backgrounds.Add(coinsParent.GetComponentInChildren<Image>());
-        backgrounds.Add(livesParent.GetComponentInChildren<Image>());
-        backgrounds.Add(timerParent.GetComponentInChildren<Image>());
-
-        foreach (Image bg in backgrounds)
-            bg.color = GameManager.Instance.levelUIColor;
-        itemColor.color = new(GameManager.Instance.levelUIColor.r - 0.2f, GameManager.Instance.levelUIColor.g - 0.2f, GameManager.Instance.levelUIColor.b - 0.2f, GameManager.Instance.levelUIColor.a);
     }
 
     public void Update() {
@@ -74,7 +67,9 @@ public class UIUpdater : MonoBehaviour {
 
         starsParent.SetActive(!hidden);
         livesParent.SetActive(!hidden);
+        lives2Parent.SetActive(!hidden);
         coinsParent.SetActive(!hidden);
+        coins2Parent.SetActive(!hidden);
         timerParent.SetActive(!hidden);
     }
 
@@ -83,12 +78,21 @@ public class UIUpdater : MonoBehaviour {
             return;
 
         itemReserve.sprite = player.storedPowerup != null ? player.storedPowerup.reserveSprite : storedItemNull;
+
+        if (!player2)
+            return;
+
+        itemReserve2.sprite = player2.storedPowerup != null ? player2.storedPowerup.reserveSprite : storedItemNull;
     }
 
     private void UpdateTextUI() {
         if (!player || GameManager.Instance.gameover)
             return;
-
+        if (!player2)
+        {
+            player2 = player.tether.tetheredTo.con;
+            return;
+        }
         if (player.stars != stars) {
             stars = player.stars;
             uiStars.text = Utils.GetSymbolString("Sx" + stars + "/" + GameManager.Instance.starRequirement);
@@ -97,15 +101,28 @@ public class UIUpdater : MonoBehaviour {
             coins = player.coins;
             uiCoins.text = Utils.GetSymbolString("Cx" + coins + "/" + GameManager.Instance.coinRequirement);
         }
+        if (player2.coins != coins2) {
+            coins2 = player2.coins;
+            uiCoins.text = Utils.GetSymbolString("Cx" + coins2 + "/" + GameManager.Instance.coinRequirement);
+        }
 
         if (player.lives >= 0) {
             if (player.lives != lives) {
                 lives = player.lives;
-                uiLives.text = Utils.GetCharacterData(player.photonView.Owner).uistring + Utils.GetSymbolString("x" + lives);
+                uiLives.text = player.character.uistring + player2.character.uistring + Utils.GetSymbolString("x" + lives);
             }
         } else {
             livesParent.SetActive(false);
         }
+
+        //if (player2.lives >= 0) {
+        //    if (player2.lives != lives2) {
+        //        lives2 = player2.lives;
+        //        uiLives.text = Utils.GetCharacterData(player2.photonView.Owner).uistring + Utils.GetSymbolString("x" + lives);
+        //    }
+        //} else {
+        //    lives2Parent.SetActive(false);
+        //}
 
         if (GameManager.Instance.timedGameDuration > 0) {
             int seconds = Mathf.CeilToInt((GameManager.Instance.endServerTime - PhotonNetwork.ServerTimestamp) / 1000f);

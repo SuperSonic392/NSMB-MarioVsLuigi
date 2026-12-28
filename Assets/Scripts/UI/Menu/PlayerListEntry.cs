@@ -59,7 +59,7 @@ public class PlayerListEntry : MonoBehaviour {
             pingColor = "red";
         }
 
-        nameText.text = permissionSymbol + characterSymbol + player.GetUniqueNickname();
+        nameText.text = permissionSymbol + player.GetUniqueNickname();
         pingText.text = $"<color={pingColor}>{ping}";
 
         Transform parent = transform.parent;

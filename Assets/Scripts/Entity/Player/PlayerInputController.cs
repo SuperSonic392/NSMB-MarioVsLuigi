@@ -18,6 +18,24 @@ public class PlayerInputController : MonoBehaviour
         input = GetComponent<PlayerInput>();
     }
 
+    private void OnEnable()
+    {
+        if (GlobalController.playerInputDevices == null)
+        {
+            input.neverAutoSwitchControlSchemes = false;
+            return;
+        }
+        Debug.Log(GlobalController.playerInputDevices[controller.spawnLayer]); // logging the right device
+        if (input.SwitchCurrentControlScheme(GlobalController.playerInputDevices[controller.spawnLayer])) // returns true for the controller, which is funny, because it's still not working. I specify the controller because for keyboard it somehow doesn't take EITHER path
+        {
+            Debug.LogWarning("Yay, works");
+        }
+        else
+        {
+            Debug.LogWarning("I'm depressed");
+        }
+    }
+
     public void OnMovement(InputValue value)
     {
         OnMovement(value.Get<Vector2>());

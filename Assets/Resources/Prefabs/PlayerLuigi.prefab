@@ -668,6 +668,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -4656471593961653199, guid: c70f380d95eeb254e91bdc1ddc4a5fc1,
+        type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: fc37f76b356a2ec4e8cbd43659059a72, type: 2}
     - target: {fileID: 919132149155446097, guid: c70f380d95eeb254e91bdc1ddc4a5fc1,
         type: 3}
       propertyPath: m_Name
@@ -692,6 +697,16 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 545191061468741490, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
+        type: 3}
+      propertyPath: m_Name
+      value: SparklePoint
+      objectReference: {fileID: 0}
+    - target: {fileID: 637530998419156246, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1056661684700039011, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -742,6 +757,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1568054380018725096, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1976348097796555909, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
         type: 3}
       propertyPath: m_Name
@@ -767,6 +787,21 @@ PrefabInstance:
       propertyPath: sceneViewId
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5392532190851309925, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
+        type: 3}
+      propertyPath: endPoint
+      value: 
+      objectReference: {fileID: 8851702153677061384}
+    - target: {fileID: 6315487180579485365, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
+        type: 3}
+      propertyPath: ringBig
+      value: 
+      objectReference: {fileID: 8851702153677061384}
+    - target: {fileID: 6315487180579485365, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
+        type: 3}
+      propertyPath: ringSmall
+      value: 
+      objectReference: {fileID: 7273242376733175044}
     - target: {fileID: 6627400556121066972, guid: 4302fc559bfecdb4a9b95f80fe7ad043,
         type: 3}
       propertyPath: blueShell
@@ -922,6 +957,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -4656471593961653199, guid: c70f380d95eeb254e91bdc1ddc4a5fc1,
+        type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: fc37f76b356a2ec4e8cbd43659059a72, type: 2}
     - target: {fileID: 919132149155446097, guid: c70f380d95eeb254e91bdc1ddc4a5fc1,
         type: 3}
       propertyPath: m_Name

@@ -437,7 +437,7 @@ public class GameManager : MonoBehaviour, IOnEventCallback, IInRoomCallbacks, IC
         PhotonNetwork.IsMessageQueueRunning = true;
 
         if (!GlobalController.Instance.joinedAsSpectator) {
-            SpawnPlayer(Utils.GetCharacterData().prefab, true, PhotonNetwork.LocalPlayer.GetUniqueNickname() + " 1", PhotonNetwork.IsMasterClient, Utils.GetPlayerColor(PhotonNetwork.LocalPlayer, 1f, 1f), 0, string.Empty);
+            SpawnPlayer(Utils.GetCharacterData().prefab, true, PhotonNetwork.LocalPlayer.GetUniqueNickname(), PhotonNetwork.IsMasterClient, Utils.GetPlayerColor(PhotonNetwork.LocalPlayer, 1f, 1f), 0, 0);
 
             SpawnDummy();
 
@@ -457,10 +457,10 @@ public class GameManager : MonoBehaviour, IOnEventCallback, IInRoomCallbacks, IC
         {
             dummyCharacter = "PlayerMario";
         }
-        SpawnPlayer(dummyCharacter, true, PhotonNetwork.LocalPlayer.GetUniqueNickname() + " 2", true, new Color(0.75f, 0.75f, 0.75f), 1, string.Empty);
+        SpawnPlayer(dummyCharacter, true, PhotonNetwork.LocalPlayer.GetUniqueNickname(), true, Utils.GetPlayerColor(PhotonNetwork.LocalPlayer, 1f, 1f), 1, 0);
     }
 
-    public void SpawnPlayer(string prefab, bool isMe, string nickname, bool displayHostBadge, Color glowColor, int spawnLayer, string team)
+    public void SpawnPlayer(string prefab, bool isMe, string nickname, bool displayHostBadge, Color glowColor, int spawnLayer, int team)
     {
         GameObject localPlayer = PhotonNetwork.Instantiate("Prefabs/" + prefab, spawnpoint, Quaternion.identity, 0, new object[] { isMe, nickname, displayHostBadge, new Vector3(glowColor.r, glowColor.g, glowColor.b), spawnLayer, team });
         localPlayer.GetComponent<Rigidbody2D>().isKinematic = true;
@@ -722,7 +722,7 @@ public class GameManager : MonoBehaviour, IOnEventCallback, IInRoomCallbacks, IC
 
             alivePlayers.Add(player);
 
-            if ((starGame && player.stars >= starRequirement) || timeUp) {
+            if (((starGame && player.stars >= starRequirement) || timeUp) && !player.gameObject.name.ToLower().Contains("luigi")) {
                 //we're in a state where this player would win.
                 //check if someone has more stars
                 if (player.stars > winningStars) {
@@ -739,7 +739,7 @@ public class GameManager : MonoBehaviour, IOnEventCallback, IInRoomCallbacks, IC
             //everyone's dead...? ok then, draw?
             PhotonNetwork.RaiseEvent((byte) Enums.NetEventIds.EndGame, -1, NetworkUtils.EventAll, SendOptions.SendReliable);
             return;
-        } else if (alivePlayers.Count == 1 && playerCount >= 2) {
+        } else if (alivePlayers.Count <= 2 && playerCount >= 3) {
             //one player left alive (and not in a solo game). winner!
             PhotonNetwork.RaiseEvent((byte) Enums.NetEventIds.EndGame, alivePlayers[0].photonView.ViewID, NetworkUtils.EventAll, SendOptions.SendReliable);
             return;

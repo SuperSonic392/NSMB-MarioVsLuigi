@@ -5,9 +5,14 @@ using NSMB.Utils;
 
 public class PlayerTether : MonoBehaviour
 {
-    private PlayerController con;
+    public PlayerController con;
     public PlayerTether tetheredTo;
     public float restLength, tension;
+
+    public Transform particleTarget, ringSmall, ringBig;
+    public ParticleBeam beam;
+
+    public Vector2 force;
     private void Awake()
     {
         con = GetComponent<PlayerController>();
@@ -15,6 +20,7 @@ public class PlayerTether : MonoBehaviour
 
     private void Start()
     {
+        beam.startPoint = particleTarget;
         foreach(PlayerController ply in FindObjectsOfType<PlayerController>())
         {
             if (ply == con)
@@ -22,6 +28,8 @@ public class PlayerTether : MonoBehaviour
             if (ply.team != con.team)
                 continue;
             tetheredTo = ply.tether;
+            beam.endPoint = tetheredTo.particleTarget;
+            beam.ps.Play();
             return;
         }
     }
@@ -31,6 +39,17 @@ public class PlayerTether : MonoBehaviour
     {
         CheckHolding();
         Attract();
+    }
+    private void LateUpdate()
+    {
+        if (con.AnimationController.largeModel.activeSelf)
+        {
+            particleTarget.position = ringBig.position;
+        }
+        else
+        {
+            particleTarget.position = ringSmall.position;
+        }
     }
 
     public void CheckHolding()
@@ -42,6 +61,7 @@ public class PlayerTether : MonoBehaviour
     {
         if (holding || tetheredTo == null || tetheredTo.con.dead)
         {
+            force = Vector2.zero;
             return;
         }
 
@@ -52,7 +72,8 @@ public class PlayerTether : MonoBehaviour
             Vector2 diff = target - con.body.position;
             Vector2 dir = diff.normalized;
 
-            con.body.velocity += (dir * (diff.magnitude - restLength)) * tension;
+            force = (dir * (diff.magnitude - restLength)) * tension;
+            con.body.velocity += force;
         }
     }
 }

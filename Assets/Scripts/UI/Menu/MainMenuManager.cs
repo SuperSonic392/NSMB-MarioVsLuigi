@@ -24,7 +24,7 @@ public class MainMenuManager : MonoBehaviour, ILobbyCallbacks, IInRoomCallbacks,
     public GameObject lobbiesContent, lobbyPrefab;
     bool quit, validName;
     public GameObject connecting;
-    public GameObject title, bg, mainMenu, optionsMenu, lobbyMenu, createLobbyPrompt, inLobbyMenu, creditsMenu, controlsMenu, privatePrompt, updateBox;
+    public GameObject title, joinMenu, bg, mainMenu, optionsMenu, lobbyMenu, createLobbyPrompt, inLobbyMenu, creditsMenu, controlsMenu, privatePrompt, updateBox;
     public GameObject[] levelCameraPositions;
     public GameObject sliderText, lobbyText, currentMaxPlayers, settingsPanel;
     public TMP_Dropdown levelDropdown, characterDropdown;
@@ -612,6 +612,7 @@ public class MainMenuManager : MonoBehaviour, ILobbyCallbacks, IInRoomCallbacks,
         title.SetActive(true);
         bg.SetActive(false);
         mainMenu.SetActive(false);
+        joinMenu.SetActive(false);
         optionsMenu.SetActive(false);
         controlsMenu.SetActive(false);
         lobbyMenu.SetActive(false);
@@ -626,6 +627,7 @@ public class MainMenuManager : MonoBehaviour, ILobbyCallbacks, IInRoomCallbacks,
         title.SetActive(false);
         bg.SetActive(true);
         mainMenu.SetActive(true);
+        joinMenu.SetActive(false);
         optionsMenu.SetActive(false);
         controlsMenu.SetActive(false);
         lobbyMenu.SetActive(false);
@@ -642,6 +644,7 @@ public class MainMenuManager : MonoBehaviour, ILobbyCallbacks, IInRoomCallbacks,
         title.SetActive(false);
         bg.SetActive(true);
         mainMenu.SetActive(false);
+        joinMenu.SetActive(false);
         optionsMenu.SetActive(false);
         controlsMenu.SetActive(false);
         lobbyMenu.SetActive(true);
@@ -659,6 +662,7 @@ public class MainMenuManager : MonoBehaviour, ILobbyCallbacks, IInRoomCallbacks,
         title.SetActive(false);
         bg.SetActive(true);
         mainMenu.SetActive(false);
+        joinMenu.SetActive(false);
         optionsMenu.SetActive(false);
         controlsMenu.SetActive(false);
         lobbyMenu.SetActive(true);
@@ -675,6 +679,7 @@ public class MainMenuManager : MonoBehaviour, ILobbyCallbacks, IInRoomCallbacks,
         title.SetActive(false);
         bg.SetActive(true);
         mainMenu.SetActive(false);
+        joinMenu.SetActive(false);
         optionsMenu.SetActive(true);
         controlsMenu.SetActive(false);
         lobbyMenu.SetActive(false);
@@ -689,6 +694,7 @@ public class MainMenuManager : MonoBehaviour, ILobbyCallbacks, IInRoomCallbacks,
         title.SetActive(false);
         bg.SetActive(true);
         mainMenu.SetActive(false);
+        joinMenu.SetActive(false);
         optionsMenu.SetActive(false);
         controlsMenu.SetActive(true);
         lobbyMenu.SetActive(false);
@@ -703,6 +709,7 @@ public class MainMenuManager : MonoBehaviour, ILobbyCallbacks, IInRoomCallbacks,
         title.SetActive(false);
         bg.SetActive(true);
         mainMenu.SetActive(false);
+        joinMenu.SetActive(false);
         optionsMenu.SetActive(false);
         controlsMenu.SetActive(false);
         lobbyMenu.SetActive(false);
@@ -713,10 +720,28 @@ public class MainMenuManager : MonoBehaviour, ILobbyCallbacks, IInRoomCallbacks,
 
         EventSystem.current.SetSelectedGameObject(creditsSelected);
     }
-    public void OpenInLobbyMenu() {
+    public void OpenInLobbyMenu()
+    {
         title.SetActive(false);
         bg.SetActive(true);
         mainMenu.SetActive(false);
+        joinMenu.SetActive(false);
+        optionsMenu.SetActive(false);
+        controlsMenu.SetActive(false);
+        lobbyMenu.SetActive(false);
+        createLobbyPrompt.SetActive(false);
+        inLobbyMenu.SetActive(true);
+        creditsMenu.SetActive(false);
+        privatePrompt.SetActive(false);
+
+        EventSystem.current.SetSelectedGameObject(currentLobbySelected);
+
+    }
+    public void OpenControllerMenu() {
+        title.SetActive(false);
+        bg.SetActive(false);
+        mainMenu.SetActive(false);
+        joinMenu.SetActive(true);
         optionsMenu.SetActive(false);
         controlsMenu.SetActive(false);
         lobbyMenu.SetActive(false);

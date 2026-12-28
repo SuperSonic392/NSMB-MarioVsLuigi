@@ -6,9 +6,10 @@ using NSMB.Utils;
 
 public class PlayerAnimationController : MonoBehaviourPun {
 
+
     [SerializeField] private Avatar avatar;
     [SerializeField] private ParticleSystem dust, sparkles, drillParticle, giantParticle, fireParticle;
-    [SerializeField] private GameObject models, smallModel, largeModel, largeShellExclude, blueShell, propellerHelmet, propeller;
+    [SerializeField] public GameObject models, smallModel, largeModel, largeShellExclude, blueShell, propellerHelmet, propeller, respawnBubble;
     [SerializeField] private Material glowMaterial;
     [SerializeField] private Color primaryColor = Color.clear, secondaryColor = Color.clear;
     [SerializeField] [ColorUsage(true, false)] private Color? _glowColor = null;
@@ -300,13 +301,14 @@ public class PlayerAnimationController : MonoBehaviourPun {
             r.SetPropertyBlock(materialBlock);
 
         //hit flash
-        models.SetActive(GameManager.Instance.gameover || controller.dead || !(controller.hitInvincibilityCounter > 0 && controller.hitInvincibilityCounter * (controller.hitInvincibilityCounter <= 0.75f ? 5 : 2) % (blinkDuration * 2f) < blinkDuration));
+        models.SetActive(GameManager.Instance.gameover || controller.inBubble || controller.dead || !(controller.hitInvincibilityCounter > 0 && controller.hitInvincibilityCounter * (controller.hitInvincibilityCounter <= 0.75f ? 5 : 2) % (blinkDuration * 2f) < blinkDuration));
 
         //Model changing
         bool large = controller.state >= Enums.PowerupState.Mushroom;
 
         largeModel.SetActive(large);
         smallModel.SetActive(!large);
+        respawnBubble.SetActive(controller.inBubble);
         blueShell.SetActive(controller.state == Enums.PowerupState.BlueShell);
 
         largeShellExclude.SetActive(!animator.GetCurrentAnimatorStateInfo(0).IsName("in-shell"));
@@ -320,29 +322,51 @@ public class PlayerAnimationController : MonoBehaviourPun {
         transform.position = new(transform.position.x, transform.position.y, animator.GetBool("pipe") ? 1 : -4);
     }
     void HandleDeathAnimation() {
-        if (!controller.dead) {
+        if (!controller.dead && !controller.inBubble) {
             deathTimer = 0;
             return;
         }
+        if (controller.inBubble) {
+            deathTimer = 0;
+        }
 
         deathTimer += Time.fixedDeltaTime;
-        if (deathTimer < deathUpTime) {
+        if (deathTimer < deathUpTime && !controller.inBubble) {
             deathUp = false;
             body.gravityScale = 0;
             body.velocity = Vector2.zero;
             animator.Play("deadstart");
         } else {
-            if (!deathUp && body.position.y > GameManager.Instance.GetLevelMinY()) {
-                body.velocity = new Vector2(0, deathForce);
-                deathUp = true;
-                if (animator.GetBool("firedeath")) {
-                    controller.PlaySound(Enums.Sounds.Player_Voice_LavaDeath);
-                    controller.PlaySound(Enums.Sounds.Player_Sound_LavaHiss);
+            if (controller.tether.tetheredTo.con.dead || controller.tether.tetheredTo.con.inBubble || deathUp || controller.lives == 0)
+            {
+                if (name.Contains("Luigi") && controller.lives != 0)
+                {
+                    deathTimer = controller.tether.tetheredTo.con.AnimationController.deathTimer;
                 }
-                animator.SetTrigger("deathup");
+                controller.inBubble = false;
+                controller.dead = true;
+
+                if (!deathUp && body.position.y > GameManager.Instance.GetLevelMinY())
+                {
+                    body.velocity = new Vector2(0, deathForce);
+                    deathUp = true;
+                    if (animator.GetBool("firedeath"))
+                    {
+                        controller.PlaySound(Enums.Sounds.Player_Voice_LavaDeath);
+                        controller.PlaySound(Enums.Sounds.Player_Sound_LavaHiss);
+                    }
+                    animator.SetTrigger("deathup");
+                }
+                body.gravityScale = 1.2f;
+                body.velocity = new Vector2(0, Mathf.Max(-deathForce, body.velocity.y));
             }
-            body.gravityScale = 1.2f;
-            body.velocity = new Vector2(0, Mathf.Max(-deathForce, body.velocity.y));
+            else
+            {
+                controller.inBubble = true;
+                controller.dead = false;
+                controller.state = Enums.PowerupState.Small;
+                return;
+            }
         }
         if (controller.isMe && deathTimer + Time.fixedDeltaTime > (3 - 0.43f) && deathTimer < (3 - 0.43f))
             controller.fadeOut.FadeOutAndIn(0.33f, .1f);
@@ -365,6 +389,7 @@ public class PlayerAnimationController : MonoBehaviourPun {
             return;
         }
 
+
         controller.UpdateHitbox();
 
         PipeManager pe = controller.pipeEntering;
@@ -374,6 +399,7 @@ public class PlayerAnimationController : MonoBehaviourPun {
 
         if (pipeTimer < pipeDuration / 2f && pipeTimer + Time.fixedDeltaTime >= pipeDuration / 2f) {
             //tp to other pipe
+
             if (pe.otherPipe.bottom == pe.bottom)
                 controller.pipeDirection *= -1;
 
@@ -382,7 +408,10 @@ public class PlayerAnimationController : MonoBehaviourPun {
                 float size = controller.MainHitbox.size.y * transform.localScale.y;
                 offset.y += size;
             }
+
+            controller.tether.tetheredTo.transform.position = pe.otherPipe.transform.position - (Vector3)offset;
             transform.position = body.position = new Vector3(pe.otherPipe.transform.position.x, pe.otherPipe.transform.position.y, 1) - (Vector3) offset;
+
             photonView.RPC("PlaySound", RpcTarget.All, Enums.Sounds.Player_Sound_Powerdown);
             controller.cameraController.Recenter();
         }

@@ -166,7 +166,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
         SerializationUtils.PackToShort(out short flags, running, InputController.jumpHeld, crouching, groundpound,
                 facingRight, onGround, knockback, flying, drill, sliding, skidding, wallSlideLeft,
-                wallSlideRight, invincible > 0, propellerSpinTimer > 0, wallJumpTimer > 0);
+                wallSlideRight, invincible > 0, propellerSpinTimer > 0, wallJumpTimer > 0, inBubble);
         SerializationUtils.PackToByte(out byte flags2, turnaround, propeller);
         bool updateFlags = flags != previousFlags || flags2 != previousFlags2;
 
@@ -209,6 +209,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         invincible = flags[13] ? 1 : 0;
         propellerSpinTimer = flags[14] ? 1 : 0;
         wallJumpTimer = flags[15] ? 1 : 0;
+        inBubble = flags[16];
 
         SerializationUtils.UnpackFromByte(buffer, ref index, out bool[] flags2);
         turnaround = flags2[0];
@@ -236,8 +237,21 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         glowColor = new Color(((Vector3)data[3]).x, ((Vector3)data[3]).y, ((Vector3)data[3]).z, 1);
         spawnLayer = (int)data[4];
 
+        int count = 0;
+        foreach (var player in PhotonNetwork.PlayerList)
+        {
+            Utils.GetCustomProperty(Enums.NetPlayerProperties.Spectator, out bool spectating, photonView.Owner.CustomProperties);
+            if (spectating)
+                continue;
+
+            if (player == photonView.Owner)
+                playerId = count;
+            team = playerId;
+            count++;
+        }
+
         cameraController = GetComponent<CameraController>();
-        if (isMe)
+        if (isMe && spawnLayer == 0)
         {
             CameraController.playerControllingCamera[0] = photonView.ViewID;
         }
@@ -269,6 +283,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
     }
 
     public void Start() {
+
         hitboxes = GetComponents<BoxCollider2D>();
         trackIcon = UIUpdater.Instance.CreatePlayerIcon(this);
         transform.position = body.position = GameManager.Instance.spawnpoint;
@@ -287,6 +302,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
             if (player == photonView.Owner)
                 playerId = count;
+            team = playerId;
             count++;
         }
 
@@ -460,14 +476,30 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         {
             body.gravityScale = 0;
             body.velocity = Vector2.Lerp(body.velocity, Vector2.zero, Time.fixedDeltaTime);
+
+            if (Vector2.Distance(tether.tetheredTo.transform.position + (Vector3.up * .125f), transform.position) < .75f)
+            {
+                inBubble = false;
+                photonView.RPC(nameof(ResetPlayer), RpcTarget.All);
+            }
         }
 
         if (!dead && tether != null)
         {
             tether.Tick();
+            if (tether.force.y > 1)
+            {
+                doGroundSnap = false;
+
+                if (onGround)
+                {
+                    body.position += Vector2.up * 0.075f;
+                }
+            }
         }
 
-        if (!dead && !inBubble) {
+        if (!dead && !inBubble)
+        {
             HandleBlockSnapping();
             bool snapped = GroundSnapCheck();
             HandleGroundCollision();
@@ -748,7 +780,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         switch (obj.tag) {
         case "Fireball": {
             FireballMover fireball = obj.GetComponentInParent<FireballMover>();
-            if (fireball.owner == photonView.ViewID || hitInvincibilityCounter > 0)
+            if (fireball.owner == photonView.ViewID || fireball.owner == tether.tetheredTo.con.photonView.ViewID || hitInvincibilityCounter > 0)
                 return;
 
             fireball.photonView.RPC(nameof(KillableEntity.Kill), RpcTarget.All);
@@ -1109,6 +1141,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
         //state
         stars = Mathf.Min(newCount, GameManager.Instance.starRequirement);
+        tether.tetheredTo.con.stars = stars;
         UpdateGameState();
 
         //game mechanics
@@ -1235,6 +1268,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
             stars--;
             amount--;
         }
+        tether.tetheredTo.con.stars = stars;
         GameManager.Instance.CheckForWinner();
         UpdateGameState();
     }
@@ -1250,9 +1284,16 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         //    return;
 
         animator.Play("deadstart");
-        if (--lives == 0) {
+        if (--lives == 0)
+        {
+            tether.tetheredTo.con.lives = 0;
+            tether.tetheredTo.con.Death(false, false);
+            tether.tetheredTo.con.lives = 0;
+            lives = 0;
             GameManager.Instance.CheckForWinner();
         }
+
+        tether.tetheredTo.con.lives = lives;
 
         if (deathplane)
             spawned = false;
@@ -1276,7 +1317,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         animator.SetBool("flying", false);
         animator.SetBool("firedeath", fire);
 
-        PlaySound(CameraController.playerControllingCamera[0] == photonView.ViewID ? Enums.Sounds.Player_Sound_Death : Enums.Sounds.Player_Sound_DeathOthers);
+        PlaySound(isMe && tether.tetheredTo.con.dead ? Enums.Sounds.Player_Sound_Death : Enums.Sounds.Player_Sound_DeathOthers);
 
         SpawnStars(1, deathplane);
         body.isKinematic = false;
@@ -1370,6 +1411,49 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
 
         if (isMe)
             ScoreboardUpdater.instance.OnRespawnToggle();
+
+        UpdateGameState();
+    }
+
+    [PunRPC]
+    public void ResetPlayer()
+    {
+        gameObject.SetActive(true);
+        dead = false;
+        spawned = true;
+        state = Enums.PowerupState.Small;
+        previousState = Enums.PowerupState.Small;
+        body.velocity = Vector2.zero;
+        wallSlideLeft = false;
+        wallSlideRight = false;
+        wallSlideTimer = 0;
+        wallJumpTimer = 0;
+        flying = false;
+
+        propeller = false;
+        propellerSpinTimer = 0;
+        usedPropellerThisJump = false;
+        propellerTimer = 0;
+
+        crouching = false;
+        onGround = false;
+        sliding = false;
+        koyoteTime = 1f;
+        jumpBuffer = 0;
+        invincible = 0;
+        giantStartTimer = 0;
+        giantTimer = 0;
+        singlejump = false;
+        doublejump = false;
+        turnaround = false;
+        triplejump = false;
+        knockback = false;
+        bounce = false;
+        skidding = false;
+        groundpound = false;
+        inShell = false;
+        landing = 0f;
+        ResetKnockback();
 
         UpdateGameState();
     }
@@ -1540,7 +1624,7 @@ public class PlayerController : MonoBehaviourPun, IFreezableEntity, ICustomSeria
         if (knockback && !fireballKnockback)
             return;
 
-        if (!GameManager.Instance.started || hitInvincibilityCounter > 0 || pipeEntering || Frozen || dead || giantStartTimer > 0 || giantEndTimer > 0)
+        if (!GameManager.Instance.started || attackerView == tether.tetheredTo.con.photonView.ViewID || hitInvincibilityCounter > 0 || pipeEntering || Frozen || dead || giantStartTimer > 0 || giantEndTimer > 0)
             return;
 
         if (state == Enums.PowerupState.MiniMushroom && starsToDrop > 1) {

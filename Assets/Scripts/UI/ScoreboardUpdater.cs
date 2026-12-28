@@ -75,7 +75,7 @@ public class ScoreboardUpdater : MonoBehaviour {
 
     public void Populate(IEnumerable<PlayerController> players) {
         foreach (PlayerController player in players) {
-            if (!player)
+            if (!player || player.spawnLayer > 0)
                 continue;
 
             GameObject entryObj = Instantiate(entryTemplate, transform);
